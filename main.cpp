@@ -1,5 +1,6 @@
-#include <iostream>
+#include "core/Game.hpp"
 
 int main() {
-    std::cout << "project rougelike";
+   Game game;
+   game.run();
 }

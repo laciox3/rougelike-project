@@ -1,6 +1,29 @@
-cmake_minimum_required(VERSION 4.2)
+cmake_minimum_required(VERSION 3.24)
 project(rougelike)
 
 set(CMAKE_CXX_STANDARD 26)
 
-add_executable(rougelike main.cpp)
+include(FetchContent)
+
+set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
+set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
+
+FetchContent_Declare(
+    SFML
+    GIT_REPOSITORY https://github.com/SFML/SFML.git
+    GIT_TAG 2.6.2
+)
+FetchContent_MakeAvailable(SFML)
+
+add_executable(rougelike main.cpp
+    src/core/Game.cpp
+    src/world/Room.cpp
+    src/ui/RoomRenderer.cpp)
+
+target_include_directories(rougelike PRIVATE include)
+
+target_link_libraries(rougelike PRIVATE
+    sfml-graphics
+    sfml-window
+    sfml-system
+)
