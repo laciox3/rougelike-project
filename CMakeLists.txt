@@ -18,7 +18,8 @@ FetchContent_MakeAvailable(SFML)
 add_executable(rougelike main.cpp
     src/core/Game.cpp
     src/world/Room.cpp
-    src/ui/RoomRenderer.cpp)
+    src/ui/RoomRenderer.cpp
+    src/world/DungeonFloor.cpp)
 
 target_include_directories(rougelike PRIVATE include)
 

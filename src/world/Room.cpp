@@ -19,3 +19,21 @@ Room::Room() : tiles_(height_, std::vector<Tile>(width_)) {
     }
     return tiles_[y][x].isWalkable();
 }
+
+void Room::addDoor(Direction dir) {
+    switch (dir) {
+        case Direction::North:
+            tiles_[0][width_ / 2].setType(TileType::Door);
+            break;
+        case Direction::South:
+            tiles_[height_ - 1][width_ / 2].setType(TileType::Door);
+            break;
+        case Direction::East:
+            tiles_[height_ / 2][width_ - 1].setType(TileType::Door);
+            break;
+        case Direction::West:
+            tiles_[height_ / 2][0].setType(TileType::Door);
+            break;
+    }
+}
+

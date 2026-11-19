@@ -3,10 +3,17 @@
 #include "Tile.hpp"
 #include <vector>
 
+enum class Direction {
+    North,
+    South,
+    East,
+    West
+};
+
 class Room {
     private:
-        int width_ = 15;
-        int height_ = 11;
+        int width_ = 13;
+        int height_ = 9;
         std::vector<std::vector<Tile>> tiles_;
 
     public:
@@ -20,4 +27,7 @@ class Room {
         
         // Check if a position is within bounds and walkable
         bool canMoveTo(int x, int y) const;
+        
+        void addDoor(Direction dir);
 };      
+

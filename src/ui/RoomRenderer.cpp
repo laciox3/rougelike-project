@@ -23,14 +23,47 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, int heroX,
                     tileShape.setFillColor(sf::Color(115, 75, 130)); // Purple for spike traps
                     break;
                 case TileType::Door:
-                    tileShape.setFillColor(sf::Color(140, 90, 50)); // Brown for doors
+                    tileShape.setFillColor(sf::Color(101, 67, 33)); // Brown for doors
                     break;
             }
             window.draw(tileShape);
         }
     }
-    sf::CircleShape heroShape(tileSize / 2);
-    heroShape.setPosition(heroX * tileSize, heroY * tileSize);  
-    heroShape.setFillColor(sf::Color(34, 139, 34)); // Dark green for the hero 
+    //sf::CircleShape heroShape(tileSize / 2);
+    //heroShape.setPosition(heroX * tileSize, heroY * tileSize);  
+    //heroShape.setFillColor(sf::Color(255, 255, 0)); // Dark green for the hero 
+    //window.draw(heroShape);
+
+    
+    // Delete it later >:(
+    // vibecoded by gemini
+    float px = heroX * tileSize;
+    float py = heroY * tileSize;
+    sf::Color yellowColor(255, 220, 30);
+
+    sf::CircleShape heroShape((tileSize - 2.f) / 2.f);
+    heroShape.setPosition(px, py);
+    heroShape.setFillColor(yellowColor);
+    heroShape.setOutlineThickness(-2.5f);
+    heroShape.setOutlineColor(sf::Color::Black);
     window.draw(heroShape);
+
+    sf::CircleShape smile(tileSize * 0.24f);
+    smile.setPosition(px + tileSize * 0.24f, py + tileSize * 0.34f);
+    smile.setFillColor(sf::Color::Black);
+    window.draw(smile);
+
+    sf::CircleShape smileCover(tileSize * 0.24f);
+    smileCover.setPosition(px + tileSize * 0.24f, py + tileSize * 0.26f);
+    smileCover.setFillColor(yellowColor);
+    window.draw(smileCover);
+
+    sf::CircleShape eye(tileSize * 0.065f);
+    eye.setFillColor(sf::Color::Black);
+
+    eye.setPosition(px + tileSize * 0.27f, py + tileSize * 0.26f); // Lewe oko
+    window.draw(eye);
+
+    eye.setPosition(px + tileSize * 0.56f, py + tileSize * 0.26f); // Prawe oko
+    window.draw(eye);
 }
