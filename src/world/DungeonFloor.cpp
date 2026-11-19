@@ -20,6 +20,11 @@ DungeonFloor::DungeonFloor() : rooms_(gridHeight_, std::vector<Room>(gridWidth_)
 }
 
 void DungeonFloor::changeRoom(int dx, int dy) {
-    currentRoomX_ = currentRoomX_ + dx;
-    currentRoomY_ = currentRoomY_ + dy;
+    int newX = currentRoomX_ + dx;
+    int newY = currentRoomY_ + dy;
+
+    if (newX >= 0 && newX < gridWidth_ && newY >= 0 && newY < gridHeight_) {
+        currentRoomX_ = newX;
+        currentRoomY_ = newY;
+    }
 }
