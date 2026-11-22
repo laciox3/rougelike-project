@@ -1,8 +1,13 @@
 #include "core/Game.hpp"
 #include "ui/RoomRenderer.hpp"
+#include "entities/Warrior.hpp"
 
 Game::Game() : window_(sf::VideoMode(1024, 768), "Rougelike") {
         window_.setFramerateLimit(60);
+
+        hero_ = std::make_unique<Warrior>("Hero"); // Creating Hero
+
+        hero_->setPosition(6, 4); // Initial position
         }
         
 void Game::run() {
@@ -21,8 +26,9 @@ void Game::processEvents() {
         }
         else if (event.type == sf::Event::KeyPressed) {
 
-            int nextX = heroX_;
-            int nextY = heroY_;
+            Position pos = hero_->getPosition();
+            int nextX = pos.x;
+            int nextY = pos.y;
 
             switch (event.key.code) {
                 case sf::Keyboard::W:
@@ -43,22 +49,21 @@ void Game::processEvents() {
             }
             const Room& currentRoom = floor_.getCurrentRoom();
             if (currentRoom.canMoveTo(nextX, nextY)) {
-                heroX_ = nextX;
-                heroY_ = nextY;
+                hero_->setPosition(nextX, nextY);
 
-                if (currentRoom.getTile(heroX_, heroY_).getType() == TileType::Door) {
-                    if (heroY_ == 0) { // North door
+                if (currentRoom.getTile(nextX, nextY).getType() == TileType::Door) {
+                    if (nextY == 0) { // North door
                         floor_.changeRoom(0, -1);
-                        heroY_ = currentRoom.getHeight() - 2; // Move to the south side of the new room
-                    } else if (heroY_ == currentRoom.getHeight() - 1) { // South door
+                        hero_->setPosition(nextX, currentRoom.getHeight() - 2); // Move to the south side of the new room
+                    } else if (nextY == currentRoom.getHeight() - 1) { // South door
                         floor_.changeRoom(0, 1);
-                        heroY_ = 1; // Move to the north side of the new room
-                    } else if (heroX_ == 0) { // West door
+                        hero_->setPosition(nextX, 1); // Move to the north side of the new room
+                    } else if (nextX == 0) { // West door
                         floor_.changeRoom(-1, 0);
-                        heroX_ = currentRoom.getWidth() - 2; // Move to the east side of the new room
-                    } else if (heroX_ == currentRoom.getWidth() - 1) { // East door
+                        hero_->setPosition(currentRoom.getWidth() - 2, nextY); // Move to the east side of the new room
+                    } else if (nextX == currentRoom.getWidth() - 1) { // East door
                         floor_.changeRoom(1, 0);
-                        heroX_ = 1; // Move to the west side of the new room
+                        hero_->setPosition(1, nextY); // Move to the west side of the new room
                     }
                 }
 
@@ -71,7 +76,7 @@ void Game::update() {}
 
 void Game::render() {
     window_.clear(sf::Color(30, 39, 40));
-    roomRenderer_.render(window_, floor_.getCurrentRoom(), heroX_, heroY_);
+    roomRenderer_.render(window_, floor_.getCurrentRoom(), *hero_);
     window_.display();
 }
 

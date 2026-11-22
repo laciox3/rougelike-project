@@ -1,6 +1,6 @@
 #include "ui/RoomRenderer.hpp"
 
-void RoomRenderer::render(sf::RenderWindow& window, const Room& room, int heroX, int heroY) {
+void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero& hero) {
     const float tileSize = 56.f; // Size of each tile in pixels
 
     for (int y = 0; y < room.getHeight(); ++y) {
@@ -37,8 +37,9 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, int heroX,
     
     // Delete it later >:(
     // vibecoded by gemini
-    float px = heroX * tileSize;
-    float py = heroY * tileSize;
+    Position pos = hero.getPosition();
+    float px = pos.x * tileSize;
+    float py = pos.y * tileSize;
     sf::Color yellowColor(255, 220, 30);
 
     sf::CircleShape heroShape((tileSize - 2.f) / 2.f);
