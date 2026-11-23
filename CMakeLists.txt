@@ -26,7 +26,10 @@ add_executable(rougelike main.cpp
     src/core/Game.cpp
     src/world/Room.cpp
     src/ui/RoomRenderer.cpp
-    src/world/DungeonFloor.cpp)
+    src/world/DungeonFloor.cpp
+    src/entities/Character.cpp
+    src/entities/Hero.cpp
+)
 
 target_include_directories(rougelike PRIVATE include)
 
@@ -40,8 +43,11 @@ enable_testing()
 
 add_executable(rougelike_tests
     tests/WorldTests.cpp
+    tests/EntityTests.cpp
     src/world/Room.cpp
     src/world/DungeonFloor.cpp
+    src/entities/Character.cpp
+    src/entities/Hero.cpp
 )
 
 target_include_directories(rougelike_tests PRIVATE include)
