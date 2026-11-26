@@ -31,10 +31,9 @@ class Character {
         void setPosition(int x, int y);
 
         // Combat methods
-        void takeDamage(int amount);
+        int takeDamage(int amount);
         void heal(int amount);
         bool isAlive() const { return currentHp_ > 0; };
-       
         
 
 
