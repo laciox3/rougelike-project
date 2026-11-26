@@ -29,6 +29,7 @@ add_executable(rougelike main.cpp
     src/world/DungeonFloor.cpp
     src/entities/Character.cpp
     src/entities/Hero.cpp
+    src/entities/Enemy.cpp
 )
 
 target_include_directories(rougelike PRIVATE include)

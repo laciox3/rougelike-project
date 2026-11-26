@@ -10,3 +10,8 @@ void Character::takeDamage(int amount) {
 void Character::heal(int amount) {
     currentHp_ = std::min(BaseStats_.maxHp, currentHp_ + amount);
 }
+
+void Character::setPosition(int x, int y) {
+    roomPos_.x = x;
+    roomPos_.y = y;
+}

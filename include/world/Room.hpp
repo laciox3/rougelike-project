@@ -2,13 +2,7 @@
 
 #include "Tile.hpp"
 #include <vector>
-
-enum class Direction {
-    North,
-    South,
-    East,
-    West
-};
+#include "core/Position.hpp"
 
 class Room {
     private:

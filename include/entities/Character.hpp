@@ -1,5 +1,6 @@
 #pragma once
 
+#include "core/Position.hpp"
 #include "core/Stats.hpp"
 #include <string>
 
@@ -9,6 +10,7 @@ class Character {
         Stats BaseStats_;
         int currentHp_;
         int currentDefence_;
+        Position roomPos_;
 
     public:
         Character(const std::string& name, const Stats& stats)
@@ -16,6 +18,7 @@ class Character {
 
         virtual ~Character() = default;
 
+        // Stats methods
         int getHp() const { return currentHp_; }
         std::string getName() const { return name_; }
         int getMaxHp() const { return BaseStats_.maxHp; }
@@ -23,6 +26,11 @@ class Character {
         int getDefense() const { return BaseStats_.defense; }
         int getSpeed() const { return BaseStats_.speed; }
         
+        // Position methods
+        Position getPosition() const { return roomPos_; }
+        void setPosition(int x, int y);
+
+        // Combat methods
         void takeDamage(int amount);
         void heal(int amount);
         bool isAlive() const { return currentHp_ > 0; };
