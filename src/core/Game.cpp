@@ -1,6 +1,7 @@
 #include "core/Game.hpp"
 #include "ui/RoomRenderer.hpp"
 #include "entities/Warrior.hpp"
+#include "core/CombatSystem.hpp"
 
 #include <iostream>
 
@@ -71,11 +72,13 @@ void Game::processEvents() {
                 }
 
             }
-            floor_.getCurrentRoom().getEnemies();
 
-            for(const auto& enemy : currentRoom.getEnemies()) {
+            for(const auto& enemy : floor_.getCurrentRoom().getEnemies()) {
                 if (enemy->isAlive() && enemy->canSeeHero(hero_->getPosition())){
                     std::cout << "spotted by " << enemy->getName() << "!\n";
+                    BattleSystem battle(*hero_, *enemy);
+                    battle.battleLoop();
+                    break; // Exit the loop after the first battle
                 }
             }
         }
