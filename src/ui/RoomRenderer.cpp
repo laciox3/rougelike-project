@@ -3,6 +3,8 @@
 void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero& hero) {
     const float tileSize = 56.f; // Size of each tile in pixels
 
+    // room drawing
+
     for (int y = 0; y < room.getHeight(); ++y) {
         for (int x = 0; x < room.getWidth(); ++x) {
             sf::RectangleShape tileShape(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
@@ -34,7 +36,8 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
     //heroShape.setFillColor(sf::Color(255, 255, 0)); // Dark green for the hero 
     //window.draw(heroShape);
 
-    
+    // hero drawing
+
     // Delete it later >:(
     // vibecoded by gemini
     Position pos = hero.getPosition();
@@ -67,4 +70,20 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
 
     eye.setPosition(px + tileSize * 0.56f, py + tileSize * 0.26f); // Prawe oko
     window.draw(eye);
+
+    // enemy drawing
+
+    for (const auto& enemy : room.getEnemies()) {
+        if (!enemy->isAlive()) continue;
+
+        Position enemyPos = enemy->getPosition();
+
+        sf::CircleShape enemyShape(tileSize / 2);
+        enemyShape.setPosition(enemyPos.x * tileSize, enemyPos.y * tileSize);  
+        enemyShape.setFillColor(sf::Color(255, 100, 100)); // Red
+        enemyShape.setOutlineThickness(-2.f);
+        enemyShape.setOutlineColor(sf::Color::Black);
+        window.draw(enemyShape);
+    }
+
 }
