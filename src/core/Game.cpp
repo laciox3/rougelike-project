@@ -2,6 +2,8 @@
 #include "ui/RoomRenderer.hpp"
 #include "entities/Warrior.hpp"
 
+#include <iostream>
+
 Game::Game() : window_(sf::VideoMode(1024, 768), "Rougelike") {
         window_.setFramerateLimit(60);
 
@@ -47,6 +49,7 @@ void Game::processEvents() {
                 default:
                     break;
             }
+            
             const Room& currentRoom = floor_.getCurrentRoom();
             if (currentRoom.canMoveTo(nextX, nextY)) {
                 hero_->setPosition(nextX, nextY);
@@ -67,6 +70,13 @@ void Game::processEvents() {
                     }
                 }
 
+            }
+            floor_.getCurrentRoom().getEnemies();
+
+            for(const auto& enemy : currentRoom.getEnemies()) {
+                if (enemy->isAlive() && enemy->canSeeHero(hero_->getPosition())){
+                    std::cout << "spotted by " << enemy->getName() << "!\n";
+                }
             }
         }
     }

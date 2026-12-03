@@ -50,6 +50,8 @@ add_executable(rougelike_tests
     src/world/DungeonFloor.cpp
     src/entities/Character.cpp
     src/entities/Hero.cpp
+    src/entities/Enemy.cpp
+    src/entities/Enemies.cpp
 )
 
 target_include_directories(rougelike_tests PRIVATE include)

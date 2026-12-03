@@ -1,7 +1,12 @@
 #include "world/DungeonFloor.hpp"
+#include "entities/Enemies.hpp"
 
-DungeonFloor::DungeonFloor() : rooms_(gridHeight_, std::vector<Room>(gridWidth_)) {
+#include <memory>
+
+DungeonFloor::DungeonFloor() {
+    rooms_.resize(gridHeight_);
     for (int y = 0; y < gridHeight_; ++y) {
+        rooms_[y].resize(gridWidth_);
         for (int x = 0; x < gridWidth_; ++x) {
             if (y > 0) {
                 rooms_[y][x].addDoor(Direction::North);
@@ -17,6 +22,11 @@ DungeonFloor::DungeonFloor() : rooms_(gridHeight_, std::vector<Room>(gridWidth_)
             }
         }
     }
+
+    auto goblin = std::make_unique<Goblin>(Direction::South);
+    goblin->setPosition(3, 2);
+    rooms_[currentRoomY_][currentRoomX_].addEnemy(std::move(goblin));
+    
 }
 
 void DungeonFloor::changeRoom(int dx, int dy) {
