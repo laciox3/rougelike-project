@@ -7,15 +7,13 @@ class BattleSystem {
     private:
         Hero& hero_;
         Enemy& enemy_;
-        bool battleActive_ = false;
+        bool battleActive_ = true;
 
     public:
         BattleSystem(Hero& hero, Enemy& enemy);
         ~BattleSystem() = default;
 
-        void battleLoop();
-
-        int chooseCombatAction();
+        bool isActive() const { return battleActive_; }
 
         void attack();
         void inventory();

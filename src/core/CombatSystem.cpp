@@ -1,25 +1,44 @@
 #include "core/CombatSystem.hpp"
-#include "core/Game.hpp"
 #include <iostream>
 
 BattleSystem::BattleSystem(Hero& hero, Enemy& enemy) : hero_(hero), enemy_(enemy) {}
 
 void BattleSystem::attack() {
     if (hero_.getSpeed() >= enemy_.getSpeed()) {
-        enemy_.takeDamage(hero_.getAttack()); // should choose ability (1 of 4)
+        int damageTaken = enemy_.takeDamage(hero_.getAttack()); // should choose ability (1 of 4)
 
-        if (enemy_.isAlive() == false) return;
+        std::cout << "Hero attacked " << enemy_.getName() << " for " << damageTaken << " damage!" << "\n";
 
-        enemy_.specialCombatAction(hero_);
+        if (enemy_.isAlive()) {
+            damageTaken = enemy_.specialCombatAction(hero_);
+
+            std::cout << "Enemy attacked " << hero_.getName() << " for " << damageTaken << " damage!" << "\n";
+        }
     }
     else {
-        enemy_.specialCombatAction(hero_);
+        int damageTaken = enemy_.specialCombatAction(hero_);
+       
+        std::cout << "Enemy attacked " << hero_.getName() << " for " << damageTaken << " damage!" << "\n";
 
-        if (hero_.isAlive() == false) return;
-
-        enemy_.takeDamage(hero_.getAttack());
-
+        if (hero_.isAlive()) {
+            damageTaken = enemy_.takeDamage(hero_.getAttack());
+            std::cout << "Hero attacked " << enemy_.getName() << " for " << damageTaken << " damage!" << "\n";
+        }
     }
+
+    std::cout << "Enemy HP: " << enemy_.getHp() << " / " << enemy_.getMaxHp() << "\n";
+    std::cout << "Hero HP: " << hero_.getHp() << " / " << hero_.getMaxHp() << "\n";
+
+    if (enemy_.isAlive() == false) {
+            hero_.gainExp(enemy_.getExpReward());
+            std::cout << "You defeated " << enemy_.getName() << " and gained " << enemy_.getExpReward() << " EXP!" << "\n";
+            battleActive_ = false;
+        }
+
+       if (hero_.isAlive() == false) {
+            // TODO: implement gameover
+            battleActive_ = false;
+        }
 }
 
 void BattleSystem::inventory() {
@@ -30,49 +49,3 @@ void BattleSystem::run() {
     std::cout << "You ran away!" << "\n";
     battleActive_ = false;
 }
-
-int BattleSystem::chooseCombatAction() {
-    int action = 0;
-
-    std::cout << "Choose combat action: " << "\n";
-    std::cout << "1 - Attack" << "\n";
-    std::cout << "2 - Inventory" << "\n";
-    std::cout << "3 - Run" << "\n";
-
-    std::cin >> action;
-
-    return action;
-}
-
-void BattleSystem::battleLoop() {
-    battleActive_ = true;
-
-    while (battleActive_ == true) {
-        int action = chooseCombatAction();
-
-        switch(action) { // 1 - Attack | 2 - Inventory | 3 - Run
-            case 1:
-                attack();
-
-                if (enemy_.isAlive() == false) {
-                    hero_.gainExp(enemy_.getExpReward());
-                    battleActive_ = false;
-                }
-
-                if (hero_.isAlive() == false) {
-                    // TODO: implement gameover
-                    battleActive_ = false;
-                }
-
-                break;
-            case 2:
-                inventory();
-                break;
-
-            case 3:
-                run();
-                break;
-        }
-    }
-}
-    
