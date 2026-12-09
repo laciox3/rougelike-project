@@ -7,10 +7,7 @@
 
 Game::Game() : window_(sf::VideoMode(1024, 768), "Rougelike") {
         window_.setFramerateLimit(60);
-
-        hero_ = std::make_unique<Warrior>("Hero"); // Creating Hero
-
-        hero_->setPosition(6, 4); // Initial position
+        resetGame(); // new game
         }
         
 void Game::run() {
@@ -19,7 +16,16 @@ void Game::run() {
         update();
         render();
     }
-}   
+}  
+
+void Game::resetGame() {
+            // Reset game state and hero position
+            hero_ = std::make_unique<Warrior>("Hero");
+            hero_->setPosition(6, 4); // Reset to initial position
+            floor_ = DungeonFloor(); // Reset the dungeon floor
+            activeBattle_.reset(); // Clear any active battle
+            gameState_ = GameState::Exploration; // Set game state to exploration
+        }
 
 void Game::handleExplorationInput(sf::Keyboard::Key key) {
     Position pos = hero_->getPosition();
@@ -100,8 +106,33 @@ void Game::handleCombatInput(sf::Keyboard::Key key) {
 
     if (!activeBattle_->isActive()) {
         activeBattle_.reset(); // End the battle
-        gameState_ = GameState::Exploration;
-        std::cout << "Battle ended!" << "\n";
+        if (!hero_->isAlive()) {
+            gameState_ = GameState::GameOver;
+            std::cout << "\n" << "Game Over! Press R to restart or Q to quit." << "\n" << "\n";
+        }
+        else { 
+            gameState_ = GameState::Exploration;
+            std::cout << "Battle ended!" << "\n";
+        }
+        
+    }
+}
+
+void Game::handleGameOverInput(sf::Keyboard::Key key) {
+    switch (key) {
+        case sf::Keyboard::R:
+            // Restart the game
+            std::cout << "Restarting the game..." << "\n";
+            // Reset game state and hero position
+            resetGame();
+            break;
+        case sf::Keyboard::Q:
+            // Quit the game
+            std::cout << "Quitting the game..." << "\n";
+            window_.close();
+            break;
+        default:
+            break;
     }
 }
 
@@ -121,6 +152,9 @@ void Game::processEvents() {
                     break;
                 case GameState::Combat:
                     handleCombatInput(event.key.code);
+                    break;
+                case GameState::GameOver:
+                    handleGameOverInput(event.key.code);
                     break;
             }
         }

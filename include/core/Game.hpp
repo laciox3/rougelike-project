@@ -10,7 +10,8 @@
 
 enum class GameState {
     Exploration,
-    Combat
+    Combat,
+    GameOver
 };
 
 class Game {
@@ -21,6 +22,7 @@ class Game {
 
         void handleExplorationInput(sf::Keyboard::Key key);
         void handleCombatInput(sf::Keyboard::Key key);
+        void handleGameOverInput(sf::Keyboard::Key key);
 
         DungeonFloor floor_;
         RoomRenderer roomRenderer_;
@@ -30,6 +32,8 @@ class Game {
         void processEvents();
         void update();
         void render();
+
+        void resetGame();
 
     public:
         Game();
