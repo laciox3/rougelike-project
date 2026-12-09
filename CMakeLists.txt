@@ -49,12 +49,14 @@ enable_testing()
 add_executable(rougelike_tests
     tests/WorldTests.cpp
     tests/EntityTests.cpp
+    tests/CombatTests.cpp
     src/world/Room.cpp
     src/world/DungeonFloor.cpp
     src/entities/Character.cpp
     src/entities/Hero.cpp
     src/entities/Enemy.cpp
     src/entities/Enemies.cpp
+    src/core/CombatSystem.cpp
 )
 
 target_include_directories(rougelike_tests PRIVATE include)
