@@ -8,7 +8,7 @@ class Goblin : public Enemy {
         : Enemy("Goblin", Stats{.maxHp = 45, .attack = 12, .defense = 5, .speed = 15},
             25, facingDir, 3) {}
 
-        void chooseCombatAction(Hero& target) override;
+        int specialCombatAction(Hero& target) override;
 };
 
 // slow and strong
@@ -18,7 +18,7 @@ class Skeleton : public Enemy {
         : Enemy("Skeleton", Stats{.maxHp = 70, .attack = 16, .defense = 18, .speed = 7},
             45, facingDir, 4) {}
 
-        void chooseCombatAction(Hero& target) override;
+        int specialCombatAction(Hero& target) override;
 };
 
 // very strong
@@ -28,5 +28,5 @@ class Boss : public Enemy {
         : Enemy("Boss", Stats{.maxHp = 100, .attack = 22, .defense = 20, .speed = 10},
             150, facingDir, 5) {}
 
-        void chooseCombatAction(Hero& target) override;
+        int specialCombatAction(Hero& target) override;
 };

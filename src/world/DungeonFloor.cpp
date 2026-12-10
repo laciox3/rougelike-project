@@ -23,9 +23,18 @@ DungeonFloor::DungeonFloor() {
         }
     }
 
+    // Add enemy to the center room (1, 1) for testing purposes
     auto goblin = std::make_unique<Goblin>(Direction::South);
     goblin->setPosition(3, 2);
     rooms_[currentRoomY_][currentRoomX_].addEnemy(std::move(goblin));
+
+    auto skeleton = std::make_unique<Skeleton>(Direction::North);
+    skeleton->setPosition(8, 7);
+    rooms_[currentRoomY_][currentRoomX_].addEnemy(std::move(skeleton));
+
+    auto boss = std::make_unique<Boss>(Direction::West);
+    boss->setPosition(9, 1);
+    rooms_[currentRoomY_][currentRoomX_].addEnemy(std::move(boss));
     
 }
 

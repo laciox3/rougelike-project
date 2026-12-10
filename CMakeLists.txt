@@ -7,6 +7,8 @@ include(FetchContent)
 
 set(SFML_BUILD_AUDIO OFF CACHE BOOL "" FORCE)
 set(SFML_BUILD_NETWORK OFF CACHE BOOL "" FORCE)
+set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
 
 FetchContent_Declare(
     SFML
@@ -31,6 +33,7 @@ add_executable(rougelike main.cpp
     src/entities/Hero.cpp
     src/entities/Enemy.cpp
     src/entities/Enemies.cpp
+    src/core/CombatSystem.cpp
 )
 
 target_include_directories(rougelike PRIVATE include)
@@ -46,12 +49,14 @@ enable_testing()
 add_executable(rougelike_tests
     tests/WorldTests.cpp
     tests/EntityTests.cpp
+    tests/CombatTests.cpp
     src/world/Room.cpp
     src/world/DungeonFloor.cpp
     src/entities/Character.cpp
     src/entities/Hero.cpp
     src/entities/Enemy.cpp
     src/entities/Enemies.cpp
+    src/core/CombatSystem.cpp
 )
 
 target_include_directories(rougelike_tests PRIVATE include)

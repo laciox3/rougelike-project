@@ -18,7 +18,7 @@ class Enemy : public Character {
         Direction getFacingDirection() const { return facingDir_; }
         int getSightRange() const { return sightRange_; }
 
-        virtual void chooseCombatAction(Hero& target) = 0;
+        virtual int specialCombatAction(Hero& target) = 0;
         bool canSeeHero(Position heroPos) const;
 
 
