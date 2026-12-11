@@ -5,7 +5,7 @@
 
 #include <string>
 
-class BattleSystem {
+class CombatSystem {
     private:
         Hero& hero_;
         Enemy& enemy_;
@@ -18,8 +18,8 @@ class BattleSystem {
         void checkBattleEnd();
 
     public:
-        BattleSystem(Hero& hero, Enemy& enemy);
-        ~BattleSystem() = default;
+        CombatSystem(Hero& hero, Enemy& enemy);
+        ~CombatSystem() = default;
 
         bool isActive() const { return battleActive_; }
 

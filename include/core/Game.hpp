@@ -5,6 +5,7 @@
 #include "world/DungeonFloor.hpp"
 #include "entities/Hero.hpp"
 #include "core/CombatSystem.hpp"
+#include "ui/CombatRenderer.hpp"
 
 #include <memory>
 
@@ -18,16 +19,17 @@ class Game {
     private:
         sf::RenderWindow window_;
         GameState gameState_ = GameState::Exploration;
-        std::unique_ptr<BattleSystem> activeBattle_;
+        std::unique_ptr<CombatSystem> activeBattle_;
+
+        DungeonFloor floor_;
+        RoomRenderer roomRenderer_;
+        CombatRenderer combatRenderer_;
+
+        std::unique_ptr<Hero> hero_;
 
         void handleExplorationInput(sf::Keyboard::Key key);
         void handleCombatInput(sf::Keyboard::Key key);
         void handleGameOverInput(sf::Keyboard::Key key);
-
-        DungeonFloor floor_;
-        RoomRenderer roomRenderer_;
-
-        std::unique_ptr<Hero> hero_;
 
         void processEvents();
         void update();

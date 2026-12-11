@@ -34,6 +34,7 @@ add_executable(rougelike main.cpp
     src/entities/Enemy.cpp
     src/entities/Enemies.cpp
     src/core/CombatSystem.cpp
+    src/ui/CombatRenderer.cpp
 )
 
 target_include_directories(rougelike PRIVATE include)
@@ -67,3 +68,5 @@ target_link_libraries(rougelike_tests PRIVATE
 
 include(GoogleTest)
 gtest_discover_tests(rougelike_tests)
+
+file(COPY assets DESTINATION ${CMAKE_BINARY_DIR})

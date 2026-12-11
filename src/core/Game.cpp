@@ -75,7 +75,7 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
     for(const auto& enemy : floor_.getCurrentRoom().getEnemies()) {
         if (enemy->isAlive() && enemy->canSeeHero(hero_->getPosition())){
             std::cout << "spotted by " << enemy->getName() << "!\n";
-            activeBattle_ = std::make_unique<BattleSystem>(*hero_, *enemy);
+            activeBattle_ = std::make_unique<CombatSystem>(*hero_, *enemy);
             gameState_ = GameState::Combat;
             std::cout << "Battle started!" << "\n";
             std::cout << "1 - Attack" << "\n";
@@ -165,7 +165,21 @@ void Game::update() {}
 
 void Game::render() {
     window_.clear(sf::Color(30, 39, 40));
-    roomRenderer_.render(window_, floor_.getCurrentRoom(), *hero_);
+
+    switch(gameState_) {
+        case GameState::Exploration:
+            roomRenderer_.render(window_, floor_.getCurrentRoom(), *hero_);
+            break;
+        case GameState::Combat:
+            if (activeBattle_) {
+                combatRenderer_.render(window_, *activeBattle_);
+            }
+            break;
+        case GameState::GameOver:
+            combatRenderer_.renderGameOver(window_);
+            break;
+    }
+
     window_.display();
 }
 
