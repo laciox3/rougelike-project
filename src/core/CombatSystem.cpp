@@ -1,36 +1,41 @@
 #include "core/CombatSystem.hpp"
 #include <iostream>
 
-BattleSystem::BattleSystem(Hero& hero, Enemy& enemy) : hero_(hero), enemy_(enemy) {}
+CombatSystem::CombatSystem(Hero& hero, Enemy& enemy) : hero_(hero), enemy_(enemy) {
+    battleLog_ = "Encountered " + enemy.getName() + "!\nChoose your action...";
+}
 
-void BattleSystem::heroTurn() {
+void CombatSystem::heroTurn() {
     int damageTaken = enemy_.takeDamage(hero_.getAttack()); // should choose ability (1 of 4)
     std::cout << "Hero attacked " << enemy_.getName() << " for " << damageTaken << " damage!" << "\n";
+    battleLog_ += "Hero attacked " + enemy_.getName() + " for " + std::to_string(damageTaken) + " damage!\n";
 }
 
-void BattleSystem::enemyTurn() {
+void CombatSystem::enemyTurn() {
     int damageTaken = enemy_.specialCombatAction(hero_);
     std::cout << "Enemy attacked " << hero_.getName() << " for " << damageTaken << " damage!" << "\n";
+    battleLog_ += "Enemy attacked " + hero_.getName() + " for " + std::to_string(damageTaken) + " damage!\n";
 }
 
-void BattleSystem::checkBattleEnd() {
+void CombatSystem::checkBattleEnd() {
     if (enemy_.isAlive() == false) {
-            hero_.gainExp(enemy_.getExpReward());
-            std::cout << "You defeated " << enemy_.getName() << " and gained " << enemy_.getExpReward() << " EXP!" << "\n";
-            battleActive_ = false;
-        }
+        hero_.gainExp(enemy_.getExpReward());
+        std::cout << "You defeated " << enemy_.getName() << " and gained " << enemy_.getExpReward() << " EXP!" << "\n";
+        battleActive_ = false;
+    }
 
     if (hero_.isAlive() == false) {
         battleActive_ = false;
     }
 }
 
-void BattleSystem::attack() {
+void CombatSystem::attack() {
+    battleLog_.clear();
+
     if (hero_.getSpeed() >= enemy_.getSpeed()) {
         heroTurn();
         if (enemy_.isAlive()) enemyTurn();
-    }
-    else {
+    } else {
         enemyTurn();
         if (hero_.isAlive()) heroTurn();
     }
@@ -41,11 +46,12 @@ void BattleSystem::attack() {
     checkBattleEnd();
 }
 
-void BattleSystem::inventory() {
+void CombatSystem::inventory() {
     std::cout << "Inventory not implemented yet." << "\n";
+    battleLog_ = "Inventory not implemented yet.";
 }
 
-void BattleSystem::run() {
+void CombatSystem::run() {
     std::cout << "You ran away!" << "\n";
     battleActive_ = false;
 }

@@ -3,30 +3,30 @@
 
 // fast and weak
 class Goblin : public Enemy {
-    public:
-        Goblin(Direction facingDir = Direction::South)
+public:
+    Goblin(Direction facingDir = Direction::South)
         : Enemy("Goblin", Stats{.maxHp = 45, .attack = 12, .defense = 5, .speed = 15},
-            25, facingDir, 3) {}
+                25, facingDir, 3) {}
 
-        int specialCombatAction(Hero& target) override;
+    int specialCombatAction(Hero& target) override;
 };
 
 // slow and strong
 class Skeleton : public Enemy {
-    public:
-        Skeleton(Direction facingDir = Direction::South)
+public:
+    Skeleton(Direction facingDir = Direction::South)
         : Enemy("Skeleton", Stats{.maxHp = 70, .attack = 16, .defense = 18, .speed = 7},
-            45, facingDir, 4) {}
+                45, facingDir, 4) {}
 
-        int specialCombatAction(Hero& target) override;
+    int specialCombatAction(Hero& target) override;
 };
 
 // very strong
 class Boss : public Enemy {
-    public:
-        Boss(Direction facingDir = Direction::South)
+public:
+    Boss(Direction facingDir = Direction::South)
         : Enemy("Boss", Stats{.maxHp = 100, .attack = 22, .defense = 20, .speed = 10},
-            150, facingDir, 5) {}
+                150, facingDir, 5) {}
 
-        int specialCombatAction(Hero& target) override;
+    int specialCombatAction(Hero& target) override;
 };

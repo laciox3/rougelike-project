@@ -9,11 +9,11 @@
 
 // Helper hero with configurable stats for edge-case combat tests (e.g. equal speed)
 class CustomTestHero : public Hero {
-    public:
-        CustomTestHero(const std::string& name, const Stats& stats)
-            : Hero(name, stats) {}
+public:
+    CustomTestHero(const std::string& name, const Stats& stats)
+        : Hero(name, stats) {}
 
-        std::string getClassName() const override { return "TestHero"; }
+    std::string getClassName() const override { return "TestHero"; }
 };
 
 // ==========================================
@@ -102,7 +102,7 @@ TEST(EnemyCombatTest, EnemyCanSeeHeroOnlyWithinSightRangeAndFacingDirection) {
 TEST(BattleSystemTest, StartsActiveAndRunEndsBattleWithoutDamage) {
     Warrior hero("Hero");
     Goblin goblin;
-    BattleSystem battle(hero, goblin);
+    CombatSystem battle(hero, goblin);
 
     EXPECT_TRUE(battle.isActive());
 
@@ -117,7 +117,7 @@ TEST(BattleSystemTest, StartsActiveAndRunEndsBattleWithoutDamage) {
 TEST(BattleSystemTest, InventoryActionKeepsBattleActive) {
     Warrior hero("Hero");
     Goblin goblin;
-    BattleSystem battle(hero, goblin);
+    CombatSystem battle(hero, goblin);
 
     battle.inventory();
 
@@ -131,15 +131,15 @@ TEST(BattleSystemTest, InventoryActionKeepsBattleActive) {
 // ==========================================
 
 TEST(BattleSystemTest, FasterHeroKillsEnemyBeforeCounterattack) {
-    Warrior hero("Hero");     // speed = 8, attack = 15
-    Skeleton skeleton;        // speed = 7, maxHp = 70
+    Warrior hero("Hero"); // speed = 8, attack = 15
+    Skeleton skeleton;    // speed = 7, maxHp = 70
 
     // Weaken skeleton so a single hit from hero defeats it
     skeleton.takeDamage(80);
     ASSERT_TRUE(skeleton.isAlive());
     ASSERT_LE(skeleton.getHp(), 10);
 
-    BattleSystem battle(hero, skeleton);
+    CombatSystem battle(hero, skeleton);
     battle.attack();
 
     EXPECT_FALSE(skeleton.isAlive());
@@ -154,7 +154,7 @@ TEST(BattleSystemTest, EqualSpeedGivesPriorityToHero) {
     CustomTestHero hero("Duelist", Stats{.maxHp = 100, .attack = 200, .defense = 0, .speed = 10});
     Boss boss;
 
-    BattleSystem battle(hero, boss);
+    CombatSystem battle(hero, boss);
     battle.attack();
 
     EXPECT_FALSE(boss.isAlive());
@@ -174,7 +174,7 @@ TEST(BattleSystemTest, FasterEnemyKillsWeakHeroBeforeHeroCanAttack) {
     ASSERT_TRUE(hero.isAlive());
     ASSERT_LE(hero.getHp(), 5);
 
-    BattleSystem battle(hero, goblin);
+    CombatSystem battle(hero, goblin);
     battle.attack();
 
     EXPECT_FALSE(hero.isAlive());
@@ -187,7 +187,7 @@ TEST(BattleSystemTest, FasterEnemyKillsWeakHeroBeforeHeroCanAttack) {
 TEST(BattleSystemTest, MultiTurnBattleEndsInHeroVictoryWithExp) {
     Warrior hero("Hero");
     Goblin goblin;
-    BattleSystem battle(hero, goblin);
+    CombatSystem battle(hero, goblin);
 
     int turns = 0;
     while (battle.isActive() && turns < 20) {
@@ -205,7 +205,7 @@ TEST(BattleSystemTest, MultiTurnBattleEndsInHeroVictoryWithExp) {
 TEST(BattleSystemTest, MultiTurnBattleEndsInHeroDefeatAgainstBoss) {
     Mage mage("Merlin");
     Boss boss;
-    BattleSystem battle(mage, boss);
+    CombatSystem battle(mage, boss);
 
     int turns = 0;
     while (battle.isActive() && turns < 20) {

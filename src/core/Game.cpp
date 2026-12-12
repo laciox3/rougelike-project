@@ -6,26 +6,26 @@
 #include <iostream>
 
 Game::Game() : window_(sf::VideoMode(1024, 768), "Rougelike") {
-        window_.setFramerateLimit(60);
-        resetGame(); // new game
-        }
-        
+    window_.setFramerateLimit(60);
+    resetGame(); // new game
+}
+
 void Game::run() {
     while (window_.isOpen()) {
         processEvents();
         update();
         render();
     }
-}  
+}
 
 void Game::resetGame() {
-            // Reset game state and hero position
-            hero_ = std::make_unique<Warrior>("Hero");
-            hero_->setPosition(6, 4); // Reset to initial position
-            floor_ = DungeonFloor(); // Reset the dungeon floor
-            activeBattle_.reset(); // Clear any active battle
-            gameState_ = GameState::Exploration; // Set game state to exploration
-        }
+    // Reset game state and hero position
+    hero_ = std::make_unique<Warrior>("Hero");
+    hero_->setPosition(6, 4);            // Reset to initial position
+    floor_ = DungeonFloor();             // Reset the dungeon floor
+    activeBattle_.reset();               // Clear any active battle
+    gameState_ = GameState::Exploration; // Set game state to exploration
+}
 
 void Game::handleExplorationInput(sf::Keyboard::Key key) {
     Position pos = hero_->getPosition();
@@ -49,7 +49,7 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
         default:
             break;
     }
-            
+
     const Room& currentRoom = floor_.getCurrentRoom();
     if (currentRoom.canMoveTo(nextX, nextY)) {
         hero_->setPosition(nextX, nextY);
@@ -58,29 +58,29 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
             if (nextY == 0) { // North door
                 floor_.changeRoom(0, -1);
                 hero_->setPosition(nextX, currentRoom.getHeight() - 2); // Move to the south side of the new room
-            } else if (nextY == currentRoom.getHeight() - 1) { // South door
+            } else if (nextY == currentRoom.getHeight() - 1) {          // South door
                 floor_.changeRoom(0, 1);
                 hero_->setPosition(nextX, 1); // Move to the north side of the new room
-            } else if (nextX == 0) { // West door
+            } else if (nextX == 0) {          // West door
                 floor_.changeRoom(-1, 0);
                 hero_->setPosition(currentRoom.getWidth() - 2, nextY); // Move to the east side of the new room
-            } else if (nextX == currentRoom.getWidth() - 1) { // East door
+            } else if (nextX == currentRoom.getWidth() - 1) {          // East door
                 floor_.changeRoom(1, 0);
                 hero_->setPosition(1, nextY); // Move to the west side of the new room
             }
         }
-
     }
 
-    for(const auto& enemy : floor_.getCurrentRoom().getEnemies()) {
-        if (enemy->isAlive() && enemy->canSeeHero(hero_->getPosition())){
+    for (const auto& enemy : floor_.getCurrentRoom().getEnemies()) {
+        if (enemy->isAlive() && enemy->canSeeHero(hero_->getPosition())) {
             std::cout << "spotted by " << enemy->getName() << "!\n";
-            activeBattle_ = std::make_unique<BattleSystem>(*hero_, *enemy);
+            activeBattle_ = std::make_unique<CombatSystem>(*hero_, *enemy);
             gameState_ = GameState::Combat;
             std::cout << "Battle started!" << "\n";
             std::cout << "1 - Attack" << "\n";
             std::cout << "2 - Inventory" << "\n";
-            std::cout << "3 - Run" << "\n" << "\n";
+            std::cout << "3 - Run" << "\n"
+                      << "\n";
 
             break; // Exit the loop after the first battle
         }
@@ -108,13 +108,13 @@ void Game::handleCombatInput(sf::Keyboard::Key key) {
         activeBattle_.reset(); // End the battle
         if (!hero_->isAlive()) {
             gameState_ = GameState::GameOver;
-            std::cout << "\n" << "Game Over! Press R to restart or Q to quit." << "\n" << "\n";
-        }
-        else { 
+            std::cout << "\n"
+                      << "Game Over! Press R to restart or Q to quit." << "\n"
+                      << "\n";
+        } else {
             gameState_ = GameState::Exploration;
             std::cout << "Battle ended!" << "\n";
         }
-        
     }
 }
 
@@ -136,7 +136,6 @@ void Game::handleGameOverInput(sf::Keyboard::Key key) {
     }
 }
 
-
 void Game::processEvents() {
     sf::Event event;
     while (window_.pollEvent(event)) {
@@ -144,7 +143,6 @@ void Game::processEvents() {
             window_.close();
         }
 
-        
         else if (event.type == sf::Event::KeyPressed) {
             switch (gameState_) {
                 case GameState::Exploration:
@@ -165,7 +163,20 @@ void Game::update() {}
 
 void Game::render() {
     window_.clear(sf::Color(30, 39, 40));
-    roomRenderer_.render(window_, floor_.getCurrentRoom(), *hero_);
+
+    switch (gameState_) {
+        case GameState::Exploration:
+            roomRenderer_.render(window_, floor_.getCurrentRoom(), *hero_);
+            break;
+        case GameState::Combat:
+            if (activeBattle_) {
+                combatRenderer_.render(window_, *activeBattle_);
+            }
+            break;
+        case GameState::GameOver:
+            combatRenderer_.renderGameOver(window_);
+            break;
+    }
+
     window_.display();
 }
-

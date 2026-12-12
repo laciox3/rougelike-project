@@ -1,6 +1,5 @@
 // AI generated unit tests by Antigravity
 
-
 #include <gtest/gtest.h>
 
 #include "world/Tile.hpp"
@@ -142,5 +141,3 @@ TEST(DungeonFloorTest, EdgeRoomsDoNotHaveOuterDoors) {
     EXPECT_EQ(topLeftRoom.getTile(midX, topLeftRoom.getHeight() - 1).getType(), TileType::Door);
     EXPECT_EQ(topLeftRoom.getTile(topLeftRoom.getWidth() - 1, midY).getType(), TileType::Door);
 }
-
-

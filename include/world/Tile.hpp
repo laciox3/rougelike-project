@@ -1,7 +1,6 @@
 #pragma once
 
-enum class TileType
-{
+enum class TileType {
     Floor,
     Wall,
     DangerZone,
@@ -10,14 +9,14 @@ enum class TileType
 };
 
 class Tile {
-    private:
-        TileType type_;
+private:
+    TileType type_;
 
-    public:
-        Tile(TileType type = TileType::Floor) : type_(type) {}
+public:
+    Tile(TileType type = TileType::Floor) : type_(type) {}
 
-        TileType getType() const { return type_; }
-        void setType(TileType type) { type_ = type; }
+    TileType getType() const { return type_; }
+    void setType(TileType type) { type_ = type; }
 
-        bool isWalkable() const { return type_ != TileType::Wall; }
+    bool isWalkable() const { return type_ != TileType::Wall; }
 };

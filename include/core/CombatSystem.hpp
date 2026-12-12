@@ -5,31 +5,31 @@
 
 #include <string>
 
-class BattleSystem {
-    private:
-        Hero& hero_;
-        Enemy& enemy_;
-        bool battleActive_ = true;
-        std::string battleLog_;
+class CombatSystem {
+private:
+    Hero& hero_;
+    Enemy& enemy_;
+    bool battleActive_ = true;
+    std::string battleLog_;
 
-        void heroTurn();
-        void enemyTurn();
+    void heroTurn();
+    void enemyTurn();
 
-        void checkBattleEnd();
+    void checkBattleEnd();
 
-    public:
-        BattleSystem(Hero& hero, Enemy& enemy);
-        ~BattleSystem() = default;
+public:
+    CombatSystem(Hero& hero, Enemy& enemy);
+    ~CombatSystem() = default;
 
-        bool isActive() const { return battleActive_; }
+    bool isActive() const { return battleActive_; }
 
-        void attack();
-        void inventory();
-        void run();
+    void attack();
+    void inventory();
+    void run();
 
-        const Hero& getHero() const { return hero_; }
-        const Enemy& getEnemy() const { return enemy_; }
+    const Hero& getHero() const { return hero_; }
+    const Enemy& getEnemy() const { return enemy_; }
 
-        // save text to string instead of printing
-        const std::string& getBattleLog() const { return battleLog_; } 
+    // save text to string instead of printing
+    const std::string& getBattleLog() const { return battleLog_; }
 };

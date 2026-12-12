@@ -9,8 +9,8 @@ int Goblin::specialCombatAction(Hero& target) {
 int Skeleton::specialCombatAction(Hero& target) {
     if (getHp() < getMaxHp() / 2) {
         return target.takeDamage(static_cast<int>(getAttack() * 1.5));
-    }
-    else return target.takeDamage(getAttack());
+    } else
+        return target.takeDamage(getAttack());
 }
 
 // heal on attack
@@ -19,4 +19,3 @@ int Boss::specialCombatAction(Hero& target) {
     heal(static_cast<int>(dealt * 0.3));
     return dealt;
 }
-
