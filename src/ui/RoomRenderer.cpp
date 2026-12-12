@@ -8,6 +8,8 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
     for (int y = 0; y < room.getHeight(); ++y) {
         for (int x = 0; x < room.getWidth(); ++x) {
             sf::RectangleShape tileShape(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
+            tileShape.setOutlineThickness(2.0);
+            tileShape.setOutlineColor(sf::Color::Black);
             tileShape.setPosition(x * tileSize, y * tileSize);
 
             const Tile& tile = room.getTile(x, y);
