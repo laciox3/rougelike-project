@@ -9,11 +9,11 @@
 
 // Helper hero with configurable stats for edge-case combat tests (e.g. equal speed)
 class CustomTestHero : public Hero {
-    public:
-        CustomTestHero(const std::string& name, const Stats& stats)
-            : Hero(name, stats) {}
+public:
+    CustomTestHero(const std::string& name, const Stats& stats)
+        : Hero(name, stats) {}
 
-        std::string getClassName() const override { return "TestHero"; }
+    std::string getClassName() const override { return "TestHero"; }
 };
 
 // ==========================================
@@ -131,8 +131,8 @@ TEST(BattleSystemTest, InventoryActionKeepsBattleActive) {
 // ==========================================
 
 TEST(BattleSystemTest, FasterHeroKillsEnemyBeforeCounterattack) {
-    Warrior hero("Hero");     // speed = 8, attack = 15
-    Skeleton skeleton;        // speed = 7, maxHp = 70
+    Warrior hero("Hero"); // speed = 8, attack = 15
+    Skeleton skeleton;    // speed = 7, maxHp = 70
 
     // Weaken skeleton so a single hit from hero defeats it
     skeleton.takeDamage(80);

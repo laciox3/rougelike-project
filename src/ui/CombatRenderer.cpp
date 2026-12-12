@@ -3,9 +3,8 @@
 #include <iostream>
 #include <algorithm>
 
-
-void CombatRenderer::drawHealthBar(sf::RenderWindow& window, const Character& character, 
-            float x, float y, float width, float height) {
+void CombatRenderer::drawHealthBar(sf::RenderWindow& window, const Character& character,
+                                   float x, float y, float width, float height) {
 
     // draw hp bar background
     sf::RectangleShape healthBarBackground(sf::Vector2f(width, height));
@@ -22,9 +21,12 @@ void CombatRenderer::drawHealthBar(sf::RenderWindow& window, const Character& ch
     // draw hp bar
     sf::RectangleShape healthBar(sf::Vector2f(width * hpPercent, height));
     healthBar.setPosition(x, y);
-    if ( hpPercent < 0.1f) healthBar.setFillColor(sf::Color(209, 21, 21)); // red bar 
-    else if (hpPercent < 0.5f) healthBar.setFillColor(sf::Color(231, 232, 34)); // yellow bar
-    else healthBar.setFillColor(sf::Color(16, 194, 6)); // green bar
+    if (hpPercent < 0.1f)
+        healthBar.setFillColor(sf::Color(209, 21, 21)); // red bar
+    else if (hpPercent < 0.5f)
+        healthBar.setFillColor(sf::Color(231, 232, 34)); // yellow bar
+    else
+        healthBar.setFillColor(sf::Color(16, 194, 6)); // green bar
     window.draw(healthBar);
 
     // draw hp text above health bar
@@ -32,15 +34,14 @@ void CombatRenderer::drawHealthBar(sf::RenderWindow& window, const Character& ch
     hpText.setFont(font_);
     hpText.setCharacterSize(18);
     hpText.setFillColor(sf::Color::White);
-    hpText.setString(character.getName() + " " + std::to_string(character.getHp()) + 
-        "/" + std::to_string(character.getMaxHp()));
+    hpText.setString(character.getName() + " " + std::to_string(character.getHp()) +
+                     "/" + std::to_string(character.getMaxHp()));
     hpText.setPosition(x, y - 26.f);
     window.draw(hpText);
-    
 }
 
 void CombatRenderer::drawActionMenu(sf::RenderWindow& window, const CombatSystem& battle) {
-    // draw battle log on the left 
+    // draw battle log on the left
     sf::RectangleShape battleLog(sf::Vector2f(620, 228));
     battleLog.setPosition(20, 520);
     battleLog.setFillColor(sf::Color(25, 30, 38));
@@ -59,7 +60,7 @@ void CombatRenderer::drawActionMenu(sf::RenderWindow& window, const CombatSystem
     logText.setPosition(40, 540);
     window.draw(logText);
 
-    // draw action menu on the right 
+    // draw action menu on the right
     sf::RectangleShape actionMenu(sf::Vector2f(344, 228));
     actionMenu.setPosition(660, 520);
     actionMenu.setFillColor(sf::Color(25, 30, 38));
@@ -99,15 +100,13 @@ void CombatRenderer::drawActionMenu(sf::RenderWindow& window, const CombatSystem
     runText.setOutlineThickness(2.f);
     runText.setOutlineColor(sf::Color::Black);
     window.draw(runText);
-    
-
 }
 
 CombatRenderer::CombatRenderer() {
-            if (!font_.loadFromFile("assets/font.ttf")) {
-                std::cerr << "Failed to load font\n";
-            }
-        }
+    if (!font_.loadFromFile("assets/font.ttf")) {
+        std::cerr << "Failed to load font\n";
+    }
+}
 
 void CombatRenderer::render(sf::RenderWindow& window, const CombatSystem& battle) {
     const Hero& hero = battle.getHero();
@@ -115,19 +114,19 @@ void CombatRenderer::render(sf::RenderWindow& window, const CombatSystem& battle
 
     // draw hero
     sf::RectangleShape heroShape(sf::Vector2f(100, 200));
-        heroShape.setPosition(200, 260);  
-        heroShape.setFillColor(sf::Color(100, 100, 255)); // blue
-        heroShape.setOutlineThickness(2.f);
-        heroShape.setOutlineColor(sf::Color::Black);
-        window.draw(heroShape);
+    heroShape.setPosition(200, 260);
+    heroShape.setFillColor(sf::Color(100, 100, 255)); // blue
+    heroShape.setOutlineThickness(2.f);
+    heroShape.setOutlineColor(sf::Color::Black);
+    window.draw(heroShape);
 
     // draw enemy
     sf::RectangleShape enemyShape(sf::Vector2f(100, 200));
-        enemyShape.setPosition(700, 260);  
-        enemyShape.setFillColor(sf::Color(255, 100, 100)); // red
-        enemyShape.setOutlineThickness(2.f);
-        enemyShape.setOutlineColor(sf::Color::Black);
-        window.draw(enemyShape);
+    enemyShape.setPosition(700, 260);
+    enemyShape.setFillColor(sf::Color(255, 100, 100)); // red
+    enemyShape.setOutlineThickness(2.f);
+    enemyShape.setOutlineColor(sf::Color::Black);
+    window.draw(enemyShape);
 
     // draw health bars
     drawHealthBar(window, hero, 150.f, 210.f, 200.f, 24.f);
@@ -138,7 +137,7 @@ void CombatRenderer::render(sf::RenderWindow& window, const CombatSystem& battle
 }
 
 void CombatRenderer::renderGameOver(sf::RenderWindow& window) {
-    
+
     // death screen renderer
     sf::Text gameOverHeader;
     gameOverHeader.setFont(font_);
@@ -169,4 +168,3 @@ void CombatRenderer::renderGameOver(sf::RenderWindow& window) {
     gameOverHint.setPosition(window.getSize().x / 2.f, 400.f);
     window.draw(gameOverHint);
 }
-

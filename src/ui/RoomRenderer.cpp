@@ -31,10 +31,10 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
             window.draw(tileShape);
         }
     }
-    //sf::CircleShape heroShape(tileSize / 2);
-    //heroShape.setPosition(heroX * tileSize, heroY * tileSize);  
-    //heroShape.setFillColor(sf::Color(255, 255, 0)); // Dark green for the hero 
-    //window.draw(heroShape);
+    // sf::CircleShape heroShape(tileSize / 2);
+    // heroShape.setPosition(heroX * tileSize, heroY * tileSize);
+    // heroShape.setFillColor(sf::Color(255, 255, 0)); // Dark green for the hero
+    // window.draw(heroShape);
 
     // hero drawing
 
@@ -79,11 +79,10 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
         Position enemyPos = enemy->getPosition();
 
         sf::CircleShape enemyShape(tileSize / 2);
-        enemyShape.setPosition(enemyPos.x * tileSize, enemyPos.y * tileSize);  
+        enemyShape.setPosition(enemyPos.x * tileSize, enemyPos.y * tileSize);
         enemyShape.setFillColor(sf::Color(255, 100, 100)); // Red
         enemyShape.setOutlineThickness(-2.f);
         enemyShape.setOutlineColor(sf::Color::Black);
         window.draw(enemyShape);
     }
-
 }

@@ -35,7 +35,6 @@ DungeonFloor::DungeonFloor() {
     auto boss = std::make_unique<Boss>(Direction::West);
     boss->setPosition(9, 1);
     rooms_[currentRoomY_][currentRoomX_].addEnemy(std::move(boss));
-    
 }
 
 void DungeonFloor::changeRoom(int dx, int dy) {

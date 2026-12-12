@@ -34,8 +34,7 @@ bool Enemy::canSeeHero(Position heroPos) const {
 
         if (checkX == heroPos.x && checkY == heroPos.y) {
             return true;
-        }     
+        }
     }
     return false;
-
 }

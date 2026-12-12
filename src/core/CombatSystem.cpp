@@ -19,10 +19,10 @@ void CombatSystem::enemyTurn() {
 
 void CombatSystem::checkBattleEnd() {
     if (enemy_.isAlive() == false) {
-            hero_.gainExp(enemy_.getExpReward());
-            std::cout << "You defeated " << enemy_.getName() << " and gained " << enemy_.getExpReward() << " EXP!" << "\n";
-            battleActive_ = false;
-        }
+        hero_.gainExp(enemy_.getExpReward());
+        std::cout << "You defeated " << enemy_.getName() << " and gained " << enemy_.getExpReward() << " EXP!" << "\n";
+        battleActive_ = false;
+    }
 
     if (hero_.isAlive() == false) {
         battleActive_ = false;
@@ -35,8 +35,7 @@ void CombatSystem::attack() {
     if (hero_.getSpeed() >= enemy_.getSpeed()) {
         heroTurn();
         if (enemy_.isAlive()) enemyTurn();
-    }
-    else {
+    } else {
         enemyTurn();
         if (hero_.isAlive()) heroTurn();
     }

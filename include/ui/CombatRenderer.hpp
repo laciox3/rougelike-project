@@ -4,20 +4,19 @@
 
 #include <SFML/Graphics.hpp>
 
-
 class CombatRenderer {
-    private:
-        sf::Font font_;
+private:
+    sf::Font font_;
 
-        void drawHealthBar(sf::RenderWindow& window, const Character& character, 
-            float x, float y, float width, float height);
+    void drawHealthBar(sf::RenderWindow& window, const Character& character,
+                       float x, float y, float width, float height);
 
-        void drawActionMenu(sf::RenderWindow& window, const CombatSystem& battle);
+    void drawActionMenu(sf::RenderWindow& window, const CombatSystem& battle);
 
-    public:
-        CombatRenderer();
+public:
+    CombatRenderer();
 
-        void render(sf::RenderWindow& window, const CombatSystem& battle);
+    void render(sf::RenderWindow& window, const CombatSystem& battle);
 
-        void renderGameOver(sf::RenderWindow& window);
+    void renderGameOver(sf::RenderWindow& window);
 };

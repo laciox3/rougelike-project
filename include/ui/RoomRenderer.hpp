@@ -5,6 +5,6 @@
 #include "entities/Hero.hpp"
 
 class RoomRenderer {
-    public:
-        void render(sf::RenderWindow& window, const Room& room, const Hero& hero);
+public:
+    void render(sf::RenderWindow& window, const Room& room, const Hero& hero);
 };
