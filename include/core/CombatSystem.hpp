@@ -5,6 +5,11 @@
 
 #include <string>
 
+enum class CombatMenuState {
+    Main,
+    AbilitySelect
+};
+
 class CombatSystem {
 private:
     Hero& hero_;
@@ -16,6 +21,8 @@ private:
     void enemyTurn();
 
     void checkBattleEnd();
+
+    CombatMenuState menuState_ = CombatMenuState::Main;
 
 public:
     CombatSystem(Hero& hero, Enemy& enemy);
@@ -32,4 +39,8 @@ public:
 
     // save text to string instead of printing
     const std::string& getBattleLog() const { return battleLog_; }
+
+    // getter and setter for menu state
+    CombatMenuState getMenuState() const { return menuState_; }
+    void setMenuState(CombatMenuState state) { menuState_ = state; }
 };

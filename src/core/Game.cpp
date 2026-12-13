@@ -1,6 +1,7 @@
 #include "core/Game.hpp"
 #include "ui/RoomRenderer.hpp"
 #include "core/CombatSystem.hpp"
+#include "items/Abilities.hpp"
 
 #include <iostream>
 
@@ -24,6 +25,11 @@ void Game::resetGame() {
     floor_ = DungeonFloor();             // Reset the dungeon floor
     activeBattle_.reset();               // Clear any active battle
     gameState_ = GameState::Exploration; // Set game state to exploration
+
+    // temp abilities add for testing puropse
+    hero_->addAbility(std::make_unique<Slash>());
+    hero_->addAbility(std::make_unique<Drain>());
+    hero_->addAbility(std::make_unique<Heal>());
 }
 
 void Game::handleExplorationInput(sf::Keyboard::Key key) {
@@ -72,14 +78,8 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
 
     for (const auto& enemy : floor_.getCurrentRoom().getEnemies()) {
         if (enemy->isAlive() && enemy->canSeeHero(hero_->getPosition())) {
-            std::cout << "spotted by " << enemy->getName() << "!\n";
             activeBattle_ = std::make_unique<CombatSystem>(*hero_, *enemy);
             gameState_ = GameState::Combat;
-            std::cout << "Battle started!" << "\n";
-            std::cout << "1 - Attack" << "\n";
-            std::cout << "2 - Inventory" << "\n";
-            std::cout << "3 - Run" << "\n"
-                      << "\n";
 
             break; // Exit the loop after the first battle
         }
@@ -89,17 +89,43 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
 void Game::handleCombatInput(sf::Keyboard::Key key) {
     if (!activeBattle_) return; // No active battle
 
-    switch (key) {
-        case sf::Keyboard::Num1:
-            activeBattle_->attack();
+    switch (activeBattle_->getMenuState()) {
+        case CombatMenuState::Main:
+            switch (key) {
+                case sf::Keyboard::Num1:
+                    activeBattle_->setMenuState(CombatMenuState::AbilitySelect);
+                    break;
+                case sf::Keyboard::Num2:
+                    activeBattle_->inventory();
+                    break;
+                case sf::Keyboard::Num3:
+                    activeBattle_->run();
+                    break;
+                default:
+                    break;
+            }
             break;
-        case sf::Keyboard::Num2:
-            activeBattle_->inventory();
-            break;
-        case sf::Keyboard::Num3:
-            activeBattle_->run();
-            break;
-        default:
+
+        case CombatMenuState::AbilitySelect:
+            switch (key) {
+                case sf::Keyboard::Num1:
+                    activeBattle_->attack(0);
+                    break;
+                case sf::Keyboard::Num2:
+                    activeBattle_->attack(1);
+                    break;
+                case sf::Keyboard::Num3:
+                    activeBattle_->attack(2);
+                    break;
+                case sf::Keyboard::Num4:
+                    activeBattle_->attack(3);
+                    break;
+                case sf::Keyboard::BackSpace:
+                    activeBattle_->setMenuState(CombatMenuState::Main);
+                    break;
+                default:
+                    break;
+            }
             break;
     }
 

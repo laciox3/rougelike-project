@@ -7,12 +7,12 @@ CombatSystem::CombatSystem(Hero& hero, Enemy& enemy) : hero_(hero), enemy_(enemy
 
 void CombatSystem::heroTurn(Ability& ability) {
     std::string log = ability.use(hero_, enemy_);
-    battleLog_ += log + "\n";
+    battleLog_ += log + "\n\n";
 }
 
 void CombatSystem::enemyTurn() {
     int damageTaken = enemy_.specialCombatAction(hero_);
-    battleLog_ += "Enemy attacked " + hero_.getName() + " for " + std::to_string(damageTaken) + " damage!\n";
+    battleLog_ += "Enemy attacked " + hero_.getName() + " for " + std::to_string(damageTaken) + " damage!\n\n";
 }
 
 void CombatSystem::checkBattleEnd() {
@@ -42,6 +42,8 @@ void CombatSystem::attack(size_t abilityIndex) {
         return;
     }
 
+    menuState_ = CombatMenuState::Main;
+
     if (hero_.getSpeed() >= enemy_.getSpeed()) {
         heroTurn(*ability);
         if (enemy_.isAlive()) enemyTurn();
@@ -50,14 +52,10 @@ void CombatSystem::attack(size_t abilityIndex) {
         if (hero_.isAlive()) heroTurn(*ability);
     }
 
-    std::cout << "Enemy HP: " << enemy_.getHp() << " / " << enemy_.getMaxHp() << "\n";
-    std::cout << "Hero HP: " << hero_.getHp() << " / " << hero_.getMaxHp() << "\n";
-
     checkBattleEnd();
 }
 
 void CombatSystem::inventory() {
-    std::cout << "Inventory not implemented yet." << "\n";
     battleLog_ = "Inventory not implemented yet.";
 }
 

@@ -32,7 +32,7 @@ public:
 
     // TODO: implement abilitiy scrolls
     // methods for scrolls usage
-    bool hasFreeAbilitySlot() const { return abilities_.size() < MAX_ABILITIES; }
+    bool hasFreeAbilitySlot() const;
     bool addAbility(std::unique_ptr<Ability> ability);
     bool replaceAbility(size_t index, std::unique_ptr<Ability> ability);
 };

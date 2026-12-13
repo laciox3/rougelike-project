@@ -22,6 +22,10 @@ Ability* Hero::getAbility(size_t index) {
     return index >= abilities_.size() ? nullptr : abilities_[index].get();
 }
 
+bool Hero::hasFreeAbilitySlot() const {
+    return abilities_.size() < MAX_ABILITIES;
+}
+
 bool Hero::addAbility(std::unique_ptr<Ability> ability) {
     if (!ability || !hasFreeAbilitySlot()) return false;
     abilities_.push_back(std::move(ability));

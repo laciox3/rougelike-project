@@ -68,38 +68,80 @@ void CombatRenderer::drawActionMenu(sf::RenderWindow& window, const CombatSystem
     actionMenu.setOutlineColor(sf::Color::White);
     window.draw(actionMenu);
 
-    // attack option
-    sf::Text attackText;
-    attackText.setFont(font_);
-    attackText.setCharacterSize(18);
-    attackText.setFillColor(sf::Color::White);
-    attackText.setString("1 - Attack");
-    attackText.setPosition(685, 555);
-    attackText.setOutlineThickness(2.f);
-    attackText.setOutlineColor(sf::Color::Black);
-    window.draw(attackText);
+    switch (battle.getMenuState()) {
+        case CombatMenuState::Main: { // draw action choice
+            // attack option
+            sf::Text attackText;
+            attackText.setFont(font_);
+            attackText.setCharacterSize(18);
+            attackText.setFillColor(sf::Color::White);
+            attackText.setString("1 - Attack");
+            attackText.setPosition(685, 555);
+            attackText.setOutlineThickness(2.f);
+            attackText.setOutlineColor(sf::Color::Black);
+            window.draw(attackText);
 
-    // inventory option
-    sf::Text inventoryText;
-    inventoryText.setFont(font_);
-    inventoryText.setCharacterSize(18);
-    inventoryText.setFillColor(sf::Color::White);
-    inventoryText.setString("2 - Inventory");
-    inventoryText.setPosition(685, 605);
-    inventoryText.setOutlineThickness(2.f);
-    inventoryText.setOutlineColor(sf::Color::Black);
-    window.draw(inventoryText);
+            // inventory option
+            sf::Text inventoryText;
+            inventoryText.setFont(font_);
+            inventoryText.setCharacterSize(18);
+            inventoryText.setFillColor(sf::Color::White);
+            inventoryText.setString("2 - Inventory");
+            inventoryText.setPosition(685, 605);
+            inventoryText.setOutlineThickness(2.f);
+            inventoryText.setOutlineColor(sf::Color::Black);
+            window.draw(inventoryText);
 
-    // run option
-    sf::Text runText;
-    runText.setFont(font_);
-    runText.setCharacterSize(18);
-    runText.setFillColor(sf::Color::White);
-    runText.setString("3 - Run");
-    runText.setPosition(685, 655);
-    runText.setOutlineThickness(2.f);
-    runText.setOutlineColor(sf::Color::Black);
-    window.draw(runText);
+            // run option
+            sf::Text runText;
+            runText.setFont(font_);
+            runText.setCharacterSize(18);
+            runText.setFillColor(sf::Color::White);
+            runText.setString("3 - Run");
+            runText.setPosition(685, 655);
+            runText.setOutlineThickness(2.f);
+            runText.setOutlineColor(sf::Color::Black);
+            window.draw(runText);
+
+            break;
+        }
+        case CombatMenuState::AbilitySelect: { // draw ability choice
+            const auto& abilities = battle.getHero().getAbilities();
+            for (size_t i = 0; i < abilities.size(); ++i) {
+                sf::Text abilityText;
+                abilityText.setFont(font_);
+                abilityText.setCharacterSize(18);
+                if (!abilities[i]->isUsable())
+                    abilityText.setFillColor(sf::Color(130, 130, 130)); // grey if pp == 0
+                else
+                    abilityText.setFillColor(sf::Color::White);
+
+                std::string ppText;
+                if (abilities[i]->getMaxPP() < 0)
+                    ppText = "(inf)";
+                else
+                    ppText = "(" + std::to_string(abilities[i]->getCurPP()) + "/" + std::to_string(abilities[i]->getMaxPP()) + ")";
+
+                abilityText.setString(std::to_string(i + 1) + ": " + abilities[i]->getName() + " " + ppText);
+                abilityText.setPosition(685, 538.f + i * 38.f);
+                abilityText.setOutlineThickness(2.f);
+                abilityText.setOutlineColor(sf::Color::Black);
+                window.draw(abilityText);
+            }
+
+            sf::Text backText;
+            backText.setFont(font_);
+            backText.setCharacterSize(18);
+            backText.setFillColor(sf::Color::White);
+            backText.setString("Backspace - go back");
+            backText.setPosition(685, 705.f);
+            backText.setOutlineThickness(2.f);
+            backText.setOutlineColor(sf::Color::Black);
+            window.draw(backText);
+
+            break;
+        }
+    }
 }
 
 CombatRenderer::CombatRenderer() {

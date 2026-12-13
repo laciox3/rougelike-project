@@ -24,7 +24,7 @@ std::string Slash::execute(Hero& user, Enemy& target) {
 std::string Drain::execute(Hero& user, Enemy& target) {
     int damage = target.takeDamage(user.getAttack() * 0.75);
     int heal = user.heal(std::max(1, static_cast<int>(damage * 0.5)));
-    return user.getName() + " used " + name_ + " on " + target.getName() + " for " + std::to_string(damage) + " dmg!\nand healed for " + std::to_string(heal) + " HP!";
+    return user.getName() + " used " + name_ + " on " + target.getName() + " for " + std::to_string(damage) + " dmg\nand healed for " + std::to_string(heal) + " HP!";
 }
 
 std::string Heal::execute(Hero& user, Enemy& target) {
