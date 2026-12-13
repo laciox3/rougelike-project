@@ -5,15 +5,13 @@ CombatSystem::CombatSystem(Hero& hero, Enemy& enemy) : hero_(hero), enemy_(enemy
     battleLog_ = "Encountered " + enemy.getName() + "!\nChoose your action...";
 }
 
-void CombatSystem::heroTurn() {
-    int damageTaken = enemy_.takeDamage(hero_.getAttack()); // should choose ability (1 of 4)
-    std::cout << "Hero attacked " << enemy_.getName() << " for " << damageTaken << " damage!" << "\n";
-    battleLog_ += "Hero attacked " + enemy_.getName() + " for " + std::to_string(damageTaken) + " damage!\n";
+void CombatSystem::heroTurn(Ability& ability) {
+    std::string log = ability.use(hero_, enemy_);
+    battleLog_ += log + "\n";
 }
 
 void CombatSystem::enemyTurn() {
     int damageTaken = enemy_.specialCombatAction(hero_);
-    std::cout << "Enemy attacked " << hero_.getName() << " for " << damageTaken << " damage!" << "\n";
     battleLog_ += "Enemy attacked " + hero_.getName() + " for " + std::to_string(damageTaken) + " damage!\n";
 }
 
@@ -29,15 +27,27 @@ void CombatSystem::checkBattleEnd() {
     }
 }
 
-void CombatSystem::attack() {
+void CombatSystem::attack(size_t abilityIndex) {
     battleLog_.clear();
 
+    Ability* ability = hero_.getAbility(abilityIndex);
+
+    if (ability == nullptr) {
+        battleLog_ = "No ability in this slot!";
+        return;
+    }
+
+    if (!ability->isUsable()) {
+        battleLog_ = "Not enough Power Points!";
+        return;
+    }
+
     if (hero_.getSpeed() >= enemy_.getSpeed()) {
-        heroTurn();
+        heroTurn(*ability);
         if (enemy_.isAlive()) enemyTurn();
     } else {
         enemyTurn();
-        if (hero_.isAlive()) heroTurn();
+        if (hero_.isAlive()) heroTurn(*ability);
     }
 
     std::cout << "Enemy HP: " << enemy_.getHp() << " / " << enemy_.getMaxHp() << "\n";

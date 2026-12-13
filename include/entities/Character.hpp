@@ -31,6 +31,6 @@ public:
 
     // Combat methods
     int takeDamage(int amount);
-    void heal(int amount);
+    int heal(int amount);
     bool isAlive() const { return currentHp_ > 0; }
 };

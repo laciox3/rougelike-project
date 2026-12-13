@@ -12,7 +12,7 @@ private:
     bool battleActive_ = true;
     std::string battleLog_;
 
-    void heroTurn();
+    void heroTurn(Ability& ability);
     void enemyTurn();
 
     void checkBattleEnd();
@@ -23,7 +23,7 @@ public:
 
     bool isActive() const { return battleActive_; }
 
-    void attack();
+    void attack(size_t abilityIndex = 0);
     void inventory();
     void run();
 

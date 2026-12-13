@@ -13,6 +13,8 @@ protected:
     int maxPP_; // how many times hero can use ability
     int curPP_;
 
+    virtual std::string execute(Hero& user, Enemy& target) = 0; // action text on ability cast
+
 public:
     Ability(std::string name, std::string description, int maxPP) : name_(name), description_(description), maxPP_(maxPP) {
         curPP_ = maxPP;
@@ -28,8 +30,6 @@ public:
     bool isUsable() const { return maxPP_ < 0 || curPP_ > 0; } // cant use ability if 0
 
     bool restorePP(int amount); // change PP with potions or else
-
-    virtual std::string execute(Hero& user, Enemy& target) = 0; // action text on ability cast
 
     std::string use(Hero& user, Enemy& target); // template method for execute(), getCurPP()
 };

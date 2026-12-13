@@ -9,8 +9,10 @@ int Character::takeDamage(int amount) {
     return damage;
 }
 
-void Character::heal(int amount) {
+int Character::heal(int amount) {
+    int before = currentHp_;
     currentHp_ = std::min(getMaxHp(), currentHp_ + amount);
+    return currentHp_ - before;
 }
 
 void Character::setPosition(int x, int y) {
