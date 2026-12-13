@@ -1,6 +1,5 @@
 #include "core/Game.hpp"
 #include "ui/RoomRenderer.hpp"
-#include "entities/Warrior.hpp"
 #include "core/CombatSystem.hpp"
 
 #include <iostream>
@@ -20,7 +19,7 @@ void Game::run() {
 
 void Game::resetGame() {
     // Reset game state and hero position
-    hero_ = std::make_unique<Warrior>("Hero");
+    hero_ = std::make_unique<Hero>("Hero");
     hero_->setPosition(6, 4);            // Reset to initial position
     floor_ = DungeonFloor();             // Reset the dungeon floor
     activeBattle_.reset();               // Clear any active battle

@@ -1,6 +1,8 @@
 #pragma once
 
-#include "Hero.hpp"
+#include "entities/Character.hpp"
+
+class Hero; // forward decalaration
 
 class Enemy : public Character {
 protected:

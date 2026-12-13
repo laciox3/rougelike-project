@@ -1,4 +1,5 @@
 #include "entities/Enemies.hpp"
+#include "entities/Hero.hpp"
 
 // normal attack
 int Goblin::specialCombatAction(Hero& target) {

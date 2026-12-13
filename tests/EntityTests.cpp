@@ -7,8 +7,6 @@
 #include "core/Position.hpp"
 #include "entities/Character.hpp"
 #include "entities/Hero.hpp"
-#include "entities/Warrior.hpp"
-#include "entities/Mage.hpp"
 
 // ==========================================
 // 1. Character & Combat Math Tests
@@ -71,61 +69,53 @@ TEST(CharacterTest, HealRestoresHpWithoutExceedingMaxHp) {
 // ==========================================
 
 TEST(HeroTest, PositionDefaultsToZeroAndCanBeUpdated) {
-    Warrior warrior("Aragorn");
-    EXPECT_EQ(warrior.getPosition().x, 0);
-    EXPECT_EQ(warrior.getPosition().y, 0);
+    Hero hero("Aragorn");
+    EXPECT_EQ(hero.getPosition().x, 0);
+    EXPECT_EQ(hero.getPosition().y, 0);
 
-    warrior.setPosition(6, 4);
-    EXPECT_EQ(warrior.getPosition().x, 6);
-    EXPECT_EQ(warrior.getPosition().y, 4);
+    hero.setPosition(6, 4);
+    EXPECT_EQ(hero.getPosition().x, 6);
+    EXPECT_EQ(hero.getPosition().y, 4);
 }
 
 TEST(HeroTest, GainExpHandlesSingleAndMultipleLevelUps) {
-    Mage mage("Gandalf");
-    EXPECT_EQ(mage.getLevel(), 1);
-    EXPECT_EQ(mage.getExp(), 0);
+    Hero hero("Gandalf");
+    EXPECT_EQ(hero.getLevel(), 1);
+    EXPECT_EQ(hero.getExp(), 0);
 
     // Not enough for level up
-    mage.gainExp(50);
-    EXPECT_EQ(mage.getLevel(), 1);
-    EXPECT_EQ(mage.getExp(), 50);
+    hero.gainExp(50);
+    EXPECT_EQ(hero.getLevel(), 1);
+    EXPECT_EQ(hero.getExp(), 50);
 
     // Crosses 100 EXP threshold -> level 2, 20 leftover EXP
-    mage.gainExp(70);
-    EXPECT_EQ(mage.getLevel(), 2);
-    EXPECT_EQ(mage.getExp(), 20);
+    hero.gainExp(70);
+    EXPECT_EQ(hero.getLevel(), 2);
+    EXPECT_EQ(hero.getExp(), 20);
 
     // Multiple level ups in one call (+250 EXP -> +2 levels, 70 leftover EXP)
-    mage.gainExp(250);
-    EXPECT_EQ(mage.getLevel(), 4);
-    EXPECT_EQ(mage.getExp(), 70);
+    hero.gainExp(250);
+    EXPECT_EQ(hero.getLevel(), 4);
+    EXPECT_EQ(hero.getExp(), 70);
 }
 
 // ==========================================
-// 3. Hero Subclasses & Polymorphism Tests
+// 3. Hero Default & Custom Stats Tests
 // ==========================================
 
-TEST(HeroTest, WarriorAndMagePolymorphismAndStats) {
-    std::unique_ptr<Hero> warrior = std::make_unique<Warrior>("Conan");
-    std::unique_ptr<Hero> mage = std::make_unique<Mage>("Merlin");
+TEST(HeroTest, DefaultAndCustomStatsWorkPolymorphically) {
+    std::unique_ptr<Character> defaultHero = std::make_unique<Hero>("Hero");
+    std::unique_ptr<Character> customHero = std::make_unique<Hero>("Custom", Stats{.maxHp = 80, .attack = 24, .defense = 10, .speed = 14});
 
-    EXPECT_EQ(warrior->getClassName(), "Warrior");
-    EXPECT_EQ(warrior->getName(), "Conan");
-    EXPECT_EQ(warrior->getMaxHp(), 120);
-    EXPECT_EQ(warrior->getAttack(), 15);
-    EXPECT_EQ(warrior->getDefense(), 25);
-    EXPECT_EQ(warrior->getSpeed(), 8);
+    EXPECT_EQ(defaultHero->getName(), "Hero");
+    EXPECT_EQ(defaultHero->getMaxHp(), 120);
+    EXPECT_EQ(defaultHero->getAttack(), 15);
+    EXPECT_EQ(defaultHero->getDefense(), 25);
+    EXPECT_EQ(defaultHero->getSpeed(), 8);
 
-    EXPECT_EQ(mage->getClassName(), "Mage");
-    EXPECT_EQ(mage->getName(), "Merlin");
-    EXPECT_EQ(mage->getMaxHp(), 80);
-    EXPECT_EQ(mage->getAttack(), 24);
-    EXPECT_EQ(mage->getDefense(), 10);
-    EXPECT_EQ(mage->getSpeed(), 14);
-
-    // Verify class archetype differences
-    EXPECT_GT(warrior->getMaxHp(), mage->getMaxHp());
-    EXPECT_GT(warrior->getDefense(), mage->getDefense());
-    EXPECT_GT(mage->getAttack(), warrior->getAttack());
-    EXPECT_GT(mage->getSpeed(), warrior->getSpeed());
+    EXPECT_EQ(customHero->getName(), "Custom");
+    EXPECT_EQ(customHero->getMaxHp(), 80);
+    EXPECT_EQ(customHero->getAttack(), 24);
+    EXPECT_EQ(customHero->getDefense(), 10);
+    EXPECT_EQ(customHero->getSpeed(), 14);
 }

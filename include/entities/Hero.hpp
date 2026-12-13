@@ -8,11 +8,15 @@ private:
     int exp_ = 0;
 
 public:
-    Hero(const std::string& name, const Stats& stats)
+    Hero(const std::string& name, const Stats& stats = {120, 15, 25, 8})
         : Character(name, stats) {}
 
     int getLevel() const { return level_; }
     int getExp() const { return exp_; }
     void gainExp(int amount);
-    virtual std::string getClassName() const = 0;
+
+    int getMaxHp() const override { return BaseStats_.maxHp; }
+    int getAttack() const override { return BaseStats_.attack; }
+    int getDefense() const override { return BaseStats_.defense; }
+    int getSpeed() const override { return BaseStats_.speed; }
 };
