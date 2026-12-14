@@ -89,6 +89,14 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
 void Game::handleCombatInput(sf::Keyboard::Key key) {
     if (!activeBattle_) return; // No active battle
 
+    if (!activeBattle_->isActive()) {
+        if (key == sf::Keyboard::Enter) {
+            activeBattle_.reset(); // End of the battle
+            gameState_ = GameState::Exploration;
+        }
+        return;
+    }
+
     switch (activeBattle_->getMenuState()) {
         case CombatMenuState::Main:
             switch (key) {
@@ -129,17 +137,9 @@ void Game::handleCombatInput(sf::Keyboard::Key key) {
             break;
     }
 
-    if (!activeBattle_->isActive()) {
-        activeBattle_.reset(); // End the battle
-        if (!hero_->isAlive()) {
-            gameState_ = GameState::GameOver;
-            std::cout << "\n"
-                      << "Game Over! Press R to restart or Q to quit." << "\n"
-                      << "\n";
-        } else {
-            gameState_ = GameState::Exploration;
-            std::cout << "Battle ended!" << "\n";
-        }
+    if (!activeBattle_->isActive() && !hero_->isAlive()) {
+        activeBattle_.reset();
+        gameState_ = GameState::GameOver;
     }
 }
 
@@ -147,13 +147,10 @@ void Game::handleGameOverInput(sf::Keyboard::Key key) {
     switch (key) {
         case sf::Keyboard::R:
             // Restart the game
-            std::cout << "Restarting the game..." << "\n";
-            // Reset game state and hero position
             resetGame();
             break;
         case sf::Keyboard::Q:
             // Quit the game
-            std::cout << "Quitting the game..." << "\n";
             window_.close();
             break;
         default:

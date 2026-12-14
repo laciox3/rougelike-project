@@ -68,6 +68,22 @@ void CombatRenderer::drawActionMenu(sf::RenderWindow& window, const CombatSystem
     actionMenu.setOutlineColor(sf::Color::White);
     window.draw(actionMenu);
 
+    if (!battle.isActive()) {
+        sf::Text endText;
+        endText.setFont(font_);
+        endText.setCharacterSize(18);
+        endText.setFillColor(sf::Color::White);
+        if (!battle.getEnemy().isAlive())
+            endText.setString("Victory!\nPress Enter to continue");
+        else
+            endText.setString("Escaped!\nPress Enter to continue");
+        endText.setPosition(685, 555);
+        endText.setOutlineThickness(2.f);
+        endText.setOutlineColor(sf::Color::Black);
+        window.draw(endText);
+        return;
+    }
+
     switch (battle.getMenuState()) {
         case CombatMenuState::Main: { // draw action choice
             // attack option

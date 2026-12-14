@@ -18,7 +18,7 @@ void CombatSystem::enemyTurn() {
 void CombatSystem::checkBattleEnd() {
     if (enemy_.isAlive() == false) {
         hero_.gainExp(enemy_.getExpReward());
-        std::cout << "You defeated " << enemy_.getName() << " and gained " << enemy_.getExpReward() << " EXP!" << "\n";
+        battleLog_ = "You defeated " + enemy_.getName() + " and gained " + std::to_string(enemy_.getExpReward()) + " EXP!\n";
         battleActive_ = false;
     }
 
@@ -60,6 +60,16 @@ void CombatSystem::inventory() {
 }
 
 void CombatSystem::run() {
-    std::cout << "You ran away!" << "\n";
+    battleLog_ = "You ran away!";
     battleActive_ = false;
+}
+
+void CombatSystem::setMenuState(CombatMenuState state) {
+    menuState_ = state;
+
+    if (state == CombatMenuState::AbilitySelect) {
+        battleLog_ = "Choose an ability...\n\n";
+    } else if (state == CombatMenuState::Main) {
+        battleLog_ = "Choose your action...";
+    }
 }

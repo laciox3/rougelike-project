@@ -42,5 +42,5 @@ public:
 
     // getter and setter for menu state
     CombatMenuState getMenuState() const { return menuState_; }
-    void setMenuState(CombatMenuState state) { menuState_ = state; }
+    void setMenuState(CombatMenuState state);
 };
