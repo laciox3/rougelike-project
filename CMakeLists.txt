@@ -52,6 +52,7 @@ add_executable(rougelike_tests
     tests/WorldTests.cpp
     tests/EntityTests.cpp
     tests/CombatTests.cpp
+    tests/AbilityTests.cpp
     src/world/Room.cpp
     src/world/DungeonFloor.cpp
     src/entities/Character.cpp
