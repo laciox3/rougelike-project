@@ -10,6 +10,7 @@ int Character::takeDamage(int amount) {
 }
 
 int Character::heal(int amount) {
+    if (amount <= 0) return 0;
     int before = currentHp_;
     currentHp_ = std::min(getMaxHp(), currentHp_ + amount);
     return currentHp_ - before;

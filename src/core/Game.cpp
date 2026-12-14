@@ -55,24 +55,32 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
             break;
     }
 
-    const Room& currentRoom = floor_.getCurrentRoom();
-    if (currentRoom.canMoveTo(nextX, nextY)) {
-        hero_->setPosition(nextX, nextY);
+    if (nextX == pos.x && nextY == pos.y) return;
 
-        if (currentRoom.getTile(nextX, nextY).getType() == TileType::Door) {
-            if (nextY == 0) { // North door
-                floor_.changeRoom(0, -1);
-                hero_->setPosition(nextX, currentRoom.getHeight() - 2); // Move to the south side of the new room
-            } else if (nextY == currentRoom.getHeight() - 1) {          // South door
-                floor_.changeRoom(0, 1);
-                hero_->setPosition(nextX, 1); // Move to the north side of the new room
-            } else if (nextX == 0) {          // West door
-                floor_.changeRoom(-1, 0);
-                hero_->setPosition(currentRoom.getWidth() - 2, nextY); // Move to the east side of the new room
-            } else if (nextX == currentRoom.getWidth() - 1) {          // East door
-                floor_.changeRoom(1, 0);
-                hero_->setPosition(1, nextY); // Move to the west side of the new room
-            }
+    const Room& currentRoom = floor_.getCurrentRoom();
+    if (!currentRoom.canMoveTo(nextX, nextY)) return;
+    Enemy* enemy = currentRoom.getEnemyAt(nextX, nextY);
+    if (enemy != nullptr) {
+        activeBattle_ = std::make_unique<CombatSystem>(*hero_, *enemy);
+        gameState_ = GameState::Combat;
+        return;
+    }
+
+    hero_->setPosition(nextX, nextY);
+
+    if (currentRoom.getTile(nextX, nextY).getType() == TileType::Door) {
+        if (nextY == 0) { // North door
+            floor_.changeRoom(0, -1);
+            hero_->setPosition(nextX, currentRoom.getHeight() - 2); // Move to the south side of the new room
+        } else if (nextY == currentRoom.getHeight() - 1) {          // South door
+            floor_.changeRoom(0, 1);
+            hero_->setPosition(nextX, 1); // Move to the north side of the new room
+        } else if (nextX == 0) {          // West door
+            floor_.changeRoom(-1, 0);
+            hero_->setPosition(currentRoom.getWidth() - 2, nextY); // Move to the east side of the new room
+        } else if (nextX == currentRoom.getWidth() - 1) {          // East door
+            floor_.changeRoom(1, 0);
+            hero_->setPosition(1, nextY); // Move to the west side of the new room
         }
     }
 

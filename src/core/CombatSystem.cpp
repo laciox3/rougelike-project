@@ -28,6 +28,7 @@ void CombatSystem::checkBattleEnd() {
 }
 
 void CombatSystem::attack(size_t abilityIndex) {
+    if (!battleActive_) return;
     battleLog_.clear();
 
     Ability* ability = hero_.getAbility(abilityIndex);
@@ -56,10 +57,12 @@ void CombatSystem::attack(size_t abilityIndex) {
 }
 
 void CombatSystem::inventory() {
+    if (!battleActive_) return;
     battleLog_ = "Inventory not implemented yet.";
 }
 
 void CombatSystem::run() {
+    if (!battleActive_) return;
     battleLog_ = "You ran away!";
     battleActive_ = false;
 }

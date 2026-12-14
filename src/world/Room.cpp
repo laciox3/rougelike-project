@@ -35,3 +35,12 @@ void Room::addDoor(Direction dir) {
             break;
     }
 }
+
+Enemy* Room::getEnemyAt(int x, int y) const {
+    for (const auto& enemy : enemies_) {
+        if (enemy->isAlive() && enemy->getPosition().x == x && enemy->getPosition().y == y) {
+            return enemy.get();
+        }
+    }
+    return nullptr;
+}
