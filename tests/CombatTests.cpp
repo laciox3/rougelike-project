@@ -3,37 +3,26 @@
 #include <gtest/gtest.h>
 
 #include "core/CombatSystem.hpp"
-#include "entities/Warrior.hpp"
-#include "entities/Mage.hpp"
 #include "entities/Enemies.hpp"
-
-// Helper hero with configurable stats for edge-case combat tests (e.g. equal speed)
-class CustomTestHero : public Hero {
-public:
-    CustomTestHero(const std::string& name, const Stats& stats)
-        : Hero(name, stats) {}
-
-    std::string getClassName() const override { return "TestHero"; }
-};
 
 // ==========================================
 // 1. Enemy Special Combat Actions & Sight
 // ==========================================
 
 TEST(EnemyCombatTest, GoblinSpecialCombatActionDealsStandardAttackDamage) {
-    Warrior hero("Hero");
+    Hero hero("Hero");
     Goblin goblin;
 
     int hpBefore = hero.getHp();
     int dealt = goblin.specialCombatAction(hero);
 
-    // Goblin atk = 12, Warrior def = 25 -> 12 * (100 / 125) = 9
+    // Goblin atk = 12, Hero def = 25 -> 12 * (100 / 125) = 9
     EXPECT_EQ(dealt, 9);
     EXPECT_EQ(hero.getHp(), hpBefore - dealt);
 }
 
 TEST(EnemyCombatTest, SkeletonDealsBonusDamageBelowHalfHp) {
-    CustomTestHero unarmoredHero("Target", Stats{.maxHp = 200, .attack = 10, .defense = 0, .speed = 5});
+    Hero unarmoredHero("Target", Stats{.maxHp = 200, .attack = 10, .defense = 0, .speed = 5});
     Skeleton skeleton; // maxHp = 70, attack = 16
 
     // Above 50% HP -> normal attack (16)
@@ -52,7 +41,7 @@ TEST(EnemyCombatTest, SkeletonDealsBonusDamageBelowHalfHp) {
 }
 
 TEST(EnemyCombatTest, BossSpecialCombatActionDealsDamageAndHeals) {
-    CustomTestHero unarmoredHero("Target", Stats{.maxHp = 200, .attack = 10, .defense = 0, .speed = 5});
+    Hero unarmoredHero("Target", Stats{.maxHp = 200, .attack = 10, .defense = 0, .speed = 5});
     Boss boss; // maxHp = 100, attack = 22
 
     // Wound boss first so healing can be observed
@@ -96,11 +85,11 @@ TEST(EnemyCombatTest, EnemyCanSeeHeroOnlyWithinSightRangeAndFacingDirection) {
 }
 
 // ==========================================
-// 2. BattleSystem State & Actions Tests
+// 2. CombatSystem State & Actions Tests
 // ==========================================
 
-TEST(BattleSystemTest, StartsActiveAndRunEndsBattleWithoutDamage) {
-    Warrior hero("Hero");
+TEST(CombatSystemTest, StartsActiveAndRunEndsBattleWithoutDamage) {
+    Hero hero("Hero");
     Goblin goblin;
     CombatSystem battle(hero, goblin);
 
@@ -114,8 +103,8 @@ TEST(BattleSystemTest, StartsActiveAndRunEndsBattleWithoutDamage) {
     EXPECT_EQ(hero.getExp(), 0);
 }
 
-TEST(BattleSystemTest, InventoryActionKeepsBattleActive) {
-    Warrior hero("Hero");
+TEST(CombatSystemTest, InventoryActionKeepsBattleActive) {
+    Hero hero("Hero");
     Goblin goblin;
     CombatSystem battle(hero, goblin);
 
@@ -127,12 +116,12 @@ TEST(BattleSystemTest, InventoryActionKeepsBattleActive) {
 }
 
 // ==========================================
-// 3. BattleSystem Turn Order & Outcomes
+// 3. CombatSystem Turn Order & Outcomes
 // ==========================================
 
-TEST(BattleSystemTest, FasterHeroKillsEnemyBeforeCounterattack) {
-    Warrior hero("Hero"); // speed = 8, attack = 15
-    Skeleton skeleton;    // speed = 7, maxHp = 70
+TEST(CombatSystemTest, FasterHeroKillsEnemyBeforeCounterattack) {
+    Hero hero("Hero"); // speed = 8, attack = 15
+    Skeleton skeleton; // speed = 7, maxHp = 70
 
     // Weaken skeleton so a single hit from hero defeats it
     skeleton.takeDamage(80);
@@ -149,9 +138,9 @@ TEST(BattleSystemTest, FasterHeroKillsEnemyBeforeCounterattack) {
     EXPECT_EQ(hero.getExp(), skeleton.getExpReward());
 }
 
-TEST(BattleSystemTest, EqualSpeedGivesPriorityToHero) {
+TEST(CombatSystemTest, EqualSpeedGivesPriorityToHero) {
     // Boss speed = 10, hero speed = 10 -> hero should strike first
-    CustomTestHero hero("Duelist", Stats{.maxHp = 100, .attack = 200, .defense = 0, .speed = 10});
+    Hero hero("Duelist", Stats{.maxHp = 100, .attack = 200, .defense = 0, .speed = 10});
     Boss boss;
 
     CombatSystem battle(hero, boss);
@@ -165,9 +154,9 @@ TEST(BattleSystemTest, EqualSpeedGivesPriorityToHero) {
     EXPECT_EQ(hero.getExp(), 50);
 }
 
-TEST(BattleSystemTest, FasterEnemyKillsWeakHeroBeforeHeroCanAttack) {
-    Warrior hero("Hero"); // speed = 8, maxHp = 120
-    Goblin goblin;        // speed = 15, maxHp = 45
+TEST(CombatSystemTest, FasterEnemyKillsWeakHeroBeforeHeroCanAttack) {
+    Hero hero("Hero"); // speed = 8, maxHp = 120
+    Goblin goblin;     // speed = 15, maxHp = 45
 
     // Leave hero with very low HP so Goblin kills hero on the first strike
     hero.takeDamage(145);
@@ -184,8 +173,8 @@ TEST(BattleSystemTest, FasterEnemyKillsWeakHeroBeforeHeroCanAttack) {
     EXPECT_EQ(hero.getExp(), 0);
 }
 
-TEST(BattleSystemTest, MultiTurnBattleEndsInHeroVictoryWithExp) {
-    Warrior hero("Hero");
+TEST(CombatSystemTest, MultiTurnBattleEndsInHeroVictoryWithExp) {
+    Hero hero("Hero");
     Goblin goblin;
     CombatSystem battle(hero, goblin);
 
@@ -202,10 +191,10 @@ TEST(BattleSystemTest, MultiTurnBattleEndsInHeroVictoryWithExp) {
     EXPECT_EQ(hero.getExp(), goblin.getExpReward());
 }
 
-TEST(BattleSystemTest, MultiTurnBattleEndsInHeroDefeatAgainstBoss) {
-    Mage mage("Merlin");
+TEST(CombatSystemTest, MultiTurnBattleEndsInHeroDefeatAgainstBoss) {
+    Hero hero("Hero", Stats{.maxHp = 80, .attack = 24, .defense = 10, .speed = 14});
     Boss boss;
-    CombatSystem battle(mage, boss);
+    CombatSystem battle(hero, boss);
 
     int turns = 0;
     while (battle.isActive() && turns < 20) {
@@ -214,7 +203,7 @@ TEST(BattleSystemTest, MultiTurnBattleEndsInHeroDefeatAgainstBoss) {
     }
 
     EXPECT_FALSE(battle.isActive());
-    EXPECT_FALSE(mage.isAlive());
+    EXPECT_FALSE(hero.isAlive());
     EXPECT_TRUE(boss.isAlive());
-    EXPECT_EQ(mage.getExp(), 0);
+    EXPECT_EQ(hero.getExp(), 0);
 }

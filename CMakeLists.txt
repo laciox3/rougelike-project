@@ -35,6 +35,7 @@ add_executable(rougelike main.cpp
     src/entities/Enemies.cpp
     src/core/CombatSystem.cpp
     src/ui/CombatRenderer.cpp
+    src/items/Abilities.cpp
 )
 
 target_include_directories(rougelike PRIVATE include)
@@ -51,6 +52,7 @@ add_executable(rougelike_tests
     tests/WorldTests.cpp
     tests/EntityTests.cpp
     tests/CombatTests.cpp
+    tests/AbilityTests.cpp
     src/world/Room.cpp
     src/world/DungeonFloor.cpp
     src/entities/Character.cpp
@@ -58,6 +60,7 @@ add_executable(rougelike_tests
     src/entities/Enemy.cpp
     src/entities/Enemies.cpp
     src/core/CombatSystem.cpp
+    src/items/Abilities.cpp
 )
 
 target_include_directories(rougelike_tests PRIVATE include)

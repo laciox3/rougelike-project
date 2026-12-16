@@ -1,7 +1,7 @@
 #include "core/Game.hpp"
 #include "ui/RoomRenderer.hpp"
-#include "entities/Warrior.hpp"
 #include "core/CombatSystem.hpp"
+#include "items/Abilities.hpp"
 
 #include <iostream>
 
@@ -20,11 +20,16 @@ void Game::run() {
 
 void Game::resetGame() {
     // Reset game state and hero position
-    hero_ = std::make_unique<Warrior>("Hero");
+    hero_ = std::make_unique<Hero>("Hero");
     hero_->setPosition(6, 4);            // Reset to initial position
     floor_ = DungeonFloor();             // Reset the dungeon floor
     activeBattle_.reset();               // Clear any active battle
     gameState_ = GameState::Exploration; // Set game state to exploration
+
+    // temp abilities add for testing puropse
+    hero_->addAbility(std::make_unique<Slash>());
+    hero_->addAbility(std::make_unique<Drain>());
+    hero_->addAbility(std::make_unique<Heal>());
 }
 
 void Game::handleExplorationInput(sf::Keyboard::Key key) {
@@ -50,37 +55,39 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
             break;
     }
 
-    const Room& currentRoom = floor_.getCurrentRoom();
-    if (currentRoom.canMoveTo(nextX, nextY)) {
-        hero_->setPosition(nextX, nextY);
+    if (nextX == pos.x && nextY == pos.y) return;
 
-        if (currentRoom.getTile(nextX, nextY).getType() == TileType::Door) {
-            if (nextY == 0) { // North door
-                floor_.changeRoom(0, -1);
-                hero_->setPosition(nextX, currentRoom.getHeight() - 2); // Move to the south side of the new room
-            } else if (nextY == currentRoom.getHeight() - 1) {          // South door
-                floor_.changeRoom(0, 1);
-                hero_->setPosition(nextX, 1); // Move to the north side of the new room
-            } else if (nextX == 0) {          // West door
-                floor_.changeRoom(-1, 0);
-                hero_->setPosition(currentRoom.getWidth() - 2, nextY); // Move to the east side of the new room
-            } else if (nextX == currentRoom.getWidth() - 1) {          // East door
-                floor_.changeRoom(1, 0);
-                hero_->setPosition(1, nextY); // Move to the west side of the new room
-            }
+    const Room& currentRoom = floor_.getCurrentRoom();
+    if (!currentRoom.canMoveTo(nextX, nextY)) return;
+    Enemy* enemy = currentRoom.getEnemyAt(nextX, nextY);
+    if (enemy != nullptr) {
+        activeBattle_ = std::make_unique<CombatSystem>(*hero_, *enemy);
+        gameState_ = GameState::Combat;
+        return;
+    }
+
+    hero_->setPosition(nextX, nextY);
+
+    if (currentRoom.getTile(nextX, nextY).getType() == TileType::Door) {
+        if (nextY == 0) { // North door
+            floor_.changeRoom(0, -1);
+            hero_->setPosition(nextX, currentRoom.getHeight() - 2); // Move to the south side of the new room
+        } else if (nextY == currentRoom.getHeight() - 1) {          // South door
+            floor_.changeRoom(0, 1);
+            hero_->setPosition(nextX, 1); // Move to the north side of the new room
+        } else if (nextX == 0) {          // West door
+            floor_.changeRoom(-1, 0);
+            hero_->setPosition(currentRoom.getWidth() - 2, nextY); // Move to the east side of the new room
+        } else if (nextX == currentRoom.getWidth() - 1) {          // East door
+            floor_.changeRoom(1, 0);
+            hero_->setPosition(1, nextY); // Move to the west side of the new room
         }
     }
 
     for (const auto& enemy : floor_.getCurrentRoom().getEnemies()) {
         if (enemy->isAlive() && enemy->canSeeHero(hero_->getPosition())) {
-            std::cout << "spotted by " << enemy->getName() << "!\n";
             activeBattle_ = std::make_unique<CombatSystem>(*hero_, *enemy);
             gameState_ = GameState::Combat;
-            std::cout << "Battle started!" << "\n";
-            std::cout << "1 - Attack" << "\n";
-            std::cout << "2 - Inventory" << "\n";
-            std::cout << "3 - Run" << "\n"
-                      << "\n";
 
             break; // Exit the loop after the first battle
         }
@@ -90,31 +97,57 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
 void Game::handleCombatInput(sf::Keyboard::Key key) {
     if (!activeBattle_) return; // No active battle
 
-    switch (key) {
-        case sf::Keyboard::Num1:
-            activeBattle_->attack();
+    if (!activeBattle_->isActive()) {
+        if (key == sf::Keyboard::Enter) {
+            activeBattle_.reset(); // End of the battle
+            gameState_ = GameState::Exploration;
+        }
+        return;
+    }
+
+    switch (activeBattle_->getMenuState()) {
+        case CombatMenuState::Main:
+            switch (key) {
+                case sf::Keyboard::Num1:
+                    activeBattle_->setMenuState(CombatMenuState::AbilitySelect);
+                    break;
+                case sf::Keyboard::Num2:
+                    activeBattle_->inventory();
+                    break;
+                case sf::Keyboard::Num3:
+                    activeBattle_->run();
+                    break;
+                default:
+                    break;
+            }
             break;
-        case sf::Keyboard::Num2:
-            activeBattle_->inventory();
-            break;
-        case sf::Keyboard::Num3:
-            activeBattle_->run();
-            break;
-        default:
+
+        case CombatMenuState::AbilitySelect:
+            switch (key) {
+                case sf::Keyboard::Num1:
+                    activeBattle_->attack(0);
+                    break;
+                case sf::Keyboard::Num2:
+                    activeBattle_->attack(1);
+                    break;
+                case sf::Keyboard::Num3:
+                    activeBattle_->attack(2);
+                    break;
+                case sf::Keyboard::Num4:
+                    activeBattle_->attack(3);
+                    break;
+                case sf::Keyboard::BackSpace:
+                    activeBattle_->setMenuState(CombatMenuState::Main);
+                    break;
+                default:
+                    break;
+            }
             break;
     }
 
-    if (!activeBattle_->isActive()) {
-        activeBattle_.reset(); // End the battle
-        if (!hero_->isAlive()) {
-            gameState_ = GameState::GameOver;
-            std::cout << "\n"
-                      << "Game Over! Press R to restart or Q to quit." << "\n"
-                      << "\n";
-        } else {
-            gameState_ = GameState::Exploration;
-            std::cout << "Battle ended!" << "\n";
-        }
+    if (!activeBattle_->isActive() && !hero_->isAlive()) {
+        activeBattle_.reset();
+        gameState_ = GameState::GameOver;
     }
 }
 
@@ -122,13 +155,10 @@ void Game::handleGameOverInput(sf::Keyboard::Key key) {
     switch (key) {
         case sf::Keyboard::R:
             // Restart the game
-            std::cout << "Restarting the game..." << "\n";
-            // Reset game state and hero position
             resetGame();
             break;
         case sf::Keyboard::Q:
             // Quit the game
-            std::cout << "Quitting the game..." << "\n";
             window_.close();
             break;
         default:

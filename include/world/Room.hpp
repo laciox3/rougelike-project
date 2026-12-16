@@ -36,4 +36,7 @@ public:
 
     // reference for RoomRenderer and Game
     const std::vector<std::unique_ptr<Enemy>>& getEnemies() const { return enemies_; }
+
+    // check enemy colision
+    Enemy* getEnemyAt(int x, int y) const;
 };
