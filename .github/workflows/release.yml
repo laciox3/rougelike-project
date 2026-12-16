@@ -38,15 +38,22 @@ jobs:
       - name: Package macOS release archive
         shell: bash
         run: |
-          mkdir -p dist
+          mkdir -p dist/Frameworks
           cp build/rougelike dist/
           cp -r assets dist/assets
+          cp -RP build/_deps/sfml-src/extlibs/libs-osx/Frameworks/freetype.framework dist/Frameworks/
           if [ -f README.md ]; then
             cp README.md dist/
           fi
+          install_name_tool -change \
+            "@rpath/../Frameworks/freetype.framework/Versions/A/freetype" \
+            "@executable_path/Frameworks/freetype.framework/Versions/A/freetype" \
+            dist/rougelike
+          codesign --force --sign - dist/rougelike
           chmod +x dist/rougelike
+          otool -L dist/rougelike
           cd dist
-          zip -r "../rougelike-${GITHUB_REF_NAME}-macos.zip" .
+          zip -ry "../rougelike-${GITHUB_REF_NAME}-macos.zip" .
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
