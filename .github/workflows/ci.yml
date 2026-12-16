@@ -1,8 +1,10 @@
+# AI generated GitHub Actions workflow by Antigravity
+
 name: C++ Build and Tests
 
 on:
   push:
-    branches: 
+    branches:
       - main
   pull_request:
     branches:
@@ -10,10 +12,7 @@ on:
 
 jobs:
   build-and-test:
-    strategy:
-      matrix:
-        os: [macos-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
+    runs-on: macos-latest
 
     steps:
       - name: Checkout repository

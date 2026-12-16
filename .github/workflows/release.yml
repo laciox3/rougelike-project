@@ -1,0 +1,55 @@
+# AI generated GitHub Actions workflow by Antigravity
+
+name: Release Build and Publish
+
+on:
+  push:
+    tags:
+      - 'v[0-9]*.[0-9]*.[0-9]*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-latest
+
+    steps:
+      - name: Validate semantic version tag (vX.Y.Z)
+        shell: bash
+        run: |
+          if [[ ! "${GITHUB_REF_NAME}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Invalid version tag: ${GITHUB_REF_NAME}. Expected format: vX.Y.Z"
+            exit 1
+          fi
+
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Configure CMake
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build project and tests
+        run: cmake --build build --config Release
+
+      - name: Run unit tests
+        run: ctest --test-dir build -C Release --output-on-failure
+
+      - name: Package macOS release archive
+        shell: bash
+        run: |
+          mkdir -p dist
+          cp build/rougelike dist/
+          cp -r assets dist/assets
+          if [ -f README.md ]; then
+            cp README.md dist/
+          fi
+          chmod +x dist/rougelike
+          cd dist
+          zip -r "../rougelike-${GITHUB_REF_NAME}-macos.zip" .
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: rougelike-${{ github.ref_name }}-macos.zip
+          generate_release_notes: true
