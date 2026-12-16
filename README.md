@@ -1,4 +1,4 @@
-# Gra turowa tupy Roguelike
+# Gra turowa tupy Rougelike
 
 ## Platforma 
 
