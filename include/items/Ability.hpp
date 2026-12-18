@@ -32,4 +32,6 @@ public:
     bool restorePP(int amount); // change PP with potions or else
 
     std::string use(Hero& user, Enemy& target); // template method for execute(), getCurPP()
+
+    bool hasInfinitePP() const { return maxPP_ < 0; }
 };

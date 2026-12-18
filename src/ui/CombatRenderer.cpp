@@ -133,7 +133,7 @@ void CombatRenderer::drawActionMenu(sf::RenderWindow& window, const CombatSystem
                     abilityText.setFillColor(sf::Color::White);
 
                 std::string ppText;
-                if (abilities[i]->getMaxPP() < 0)
+                if (abilities[i]->hasInfinitePP())
                     ppText = "(inf)";
                 else
                     ppText = "(" + std::to_string(abilities[i]->getCurPP()) + "/" + std::to_string(abilities[i]->getMaxPP()) + ")";

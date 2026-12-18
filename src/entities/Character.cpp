@@ -1,9 +1,8 @@
 #include "entities/Character.hpp"
 
-#include <algorithm>
-
 int Character::takeDamage(int amount) {
-    int damage = std::max(static_cast<int>(amount * (100.0 / (100.0 + getDefense()))), 1);
+    if (amount <= 0) return 0;
+    int damage = std::max(static_cast<int>(amount * (100.0 / (100.0 + std::max(0, getDefense())))), 1);
     currentHp_ = std::max(0, currentHp_ - damage);
 
     return damage;
