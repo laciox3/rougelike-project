@@ -36,6 +36,8 @@ add_executable(rougelike main.cpp
     src/core/CombatSystem.cpp
     src/ui/CombatRenderer.cpp
     src/items/Abilities.cpp
+    src/items/Consumables.cpp
+    src/items/Inventory.cpp
 )
 
 target_include_directories(rougelike PRIVATE include)
@@ -61,6 +63,7 @@ add_executable(rougelike_tests
     src/entities/Enemies.cpp
     src/core/CombatSystem.cpp
     src/items/Abilities.cpp
+    src/items/Inventory.cpp
 )
 
 target_include_directories(rougelike_tests PRIVATE include)
