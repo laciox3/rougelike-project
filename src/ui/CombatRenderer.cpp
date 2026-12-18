@@ -157,6 +157,46 @@ void CombatRenderer::drawActionMenu(sf::RenderWindow& window, const CombatSystem
 
             break;
         }
+
+        case CombatMenuState::InventorySelect: {
+            const auto& consumables = battle.getHero().getInventory().getConsumables();
+            sf::Text consumableText;
+            consumableText.setFont(font_);
+            consumableText.setCharacterSize(18);
+            consumableText.setFillColor(sf::Color::White);
+            consumableText.setOutlineThickness(2.f);
+            consumableText.setOutlineColor(sf::Color::Black);
+
+            if (consumables.empty()) {
+                consumableText.setString("Empty");
+                consumableText.setPosition(685, 555);
+                window.draw(consumableText);
+            } else {
+                for (size_t i = 0; i < consumables.size(); ++i) {
+                    consumableText.setString(std::to_string(i + 1) + ": " + consumables[i]->getName());
+                    consumableText.setPosition(685, 538.f + i * 38.f);
+
+                    if (!consumables[i]->canUse(battle.getHero()))
+                        consumableText.setFillColor(sf::Color(130, 130, 130)); // grey if cant use
+                    else
+                        consumableText.setFillColor(sf::Color::White);
+
+                    window.draw(consumableText);
+                }
+            }
+
+            sf::Text backText;
+            backText.setFont(font_);
+            backText.setCharacterSize(18);
+            backText.setFillColor(sf::Color::White);
+            backText.setString("Backspace - go back");
+            backText.setPosition(685, 705.f);
+            backText.setOutlineThickness(2.f);
+            backText.setOutlineColor(sf::Color::Black);
+            window.draw(backText);
+
+            break;
+        }
     }
 }
 

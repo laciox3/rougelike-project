@@ -62,15 +62,29 @@ bool Hero::removeConsumable(size_t index) {
 }
 
 bool Hero::addRelic(std::unique_ptr<Relic> relic) {
+    int oldMaxHp = getMaxHp();
     bool add = inventory_.addRelic(std::move(relic));
-    if (add) clampHp();
+    if (add) {
+        int diff = getMaxHp() - oldMaxHp;
+        if (diff > 0)
+            heal(diff);
+        else
+            clampHp();
+    }
 
     return add;
 }
 
 bool Hero::replaceRelic(size_t index, std::unique_ptr<Relic> relic) {
+    int oldMaxHp = getMaxHp();
     bool replace = inventory_.replaceRelic(index, std::move(relic));
-    if (replace) clampHp();
+    if (replace) {
+        int diff = getMaxHp() - oldMaxHp;
+        if (diff > 0)
+            heal(diff);
+        else
+            clampHp();
+    }
 
     return replace;
 }

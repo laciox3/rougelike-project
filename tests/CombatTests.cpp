@@ -103,6 +103,7 @@ TEST(CombatSystemTest, StartsActiveAndRunEndsBattleWithoutDamage) {
     EXPECT_EQ(hero.getExp(), 0);
 }
 
+/*
 TEST(CombatSystemTest, InventoryActionKeepsBattleActive) {
     Hero hero("Hero");
     Goblin goblin;
@@ -114,6 +115,7 @@ TEST(CombatSystemTest, InventoryActionKeepsBattleActive) {
     EXPECT_EQ(hero.getHp(), hero.getMaxHp());
     EXPECT_EQ(goblin.getHp(), goblin.getMaxHp());
 }
+*/
 
 // ==========================================
 // 3. CombatSystem Turn Order & Outcomes

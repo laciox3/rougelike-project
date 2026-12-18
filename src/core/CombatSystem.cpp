@@ -56,9 +56,31 @@ void CombatSystem::attack(size_t abilityIndex) {
     checkBattleEnd();
 }
 
-void CombatSystem::inventory() {
+void CombatSystem::useConsumable(size_t itemIndex) {
     if (!battleActive_) return;
-    battleLog_ = "Inventory not implemented yet.";
+    battleLog_.clear();
+
+    Consumable* item = hero_.getConsumable(itemIndex);
+
+    if (item == nullptr) {
+        battleLog_ = "No item here";
+        return;
+    }
+
+    if (!item->canUse(hero_)) {
+        battleLog_ = "You cant use it now";
+        return;
+    }
+
+    menuState_ = CombatMenuState::Main;
+
+    std::string log = item->use(hero_);
+    battleLog_ = log + "\n\n";
+    hero_.removeConsumable(itemIndex);
+
+    if (enemy_.isAlive()) enemyTurn();
+
+    checkBattleEnd();
 }
 
 void CombatSystem::run() {
@@ -70,9 +92,21 @@ void CombatSystem::run() {
 void CombatSystem::setMenuState(CombatMenuState state) {
     menuState_ = state;
 
-    if (state == CombatMenuState::AbilitySelect) {
-        battleLog_ = "Choose an ability...\n\n";
-    } else if (state == CombatMenuState::Main) {
-        battleLog_ = "Choose your action...";
+    switch (menuState_) {
+        case CombatMenuState::Main:
+            battleLog_ = "Choose your action...";
+            break;
+
+        case CombatMenuState::AbilitySelect:
+            battleLog_ = "Choose an ability...\n\n";
+            break;
+
+        case CombatMenuState::InventorySelect:
+            if (hero_.getInventory().getConsumables().empty()) {
+                battleLog_ = "Inventory is empty!";
+            } else {
+                battleLog_ = "Choose an item...\n\n";
+            }
+            break;
     }
 }
