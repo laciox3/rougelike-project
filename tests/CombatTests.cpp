@@ -103,19 +103,42 @@ TEST(CombatSystemTest, StartsActiveAndRunEndsBattleWithoutDamage) {
     EXPECT_EQ(hero.getExp(), 0);
 }
 
-/*
-TEST(CombatSystemTest, InventoryActionKeepsBattleActive) {
+TEST(CombatSystemTest, EmptyInventorySlotKeepsBattleActiveWithoutDamage) {
     Hero hero("Hero");
     Goblin goblin;
     CombatSystem battle(hero, goblin);
 
-    battle.inventory();
+    battle.setMenuState(CombatMenuState::InventorySelect);
+    battle.useConsumable(0);
 
     EXPECT_TRUE(battle.isActive());
+    EXPECT_EQ(battle.getMenuState(), CombatMenuState::InventorySelect);
     EXPECT_EQ(hero.getHp(), hero.getMaxHp());
     EXPECT_EQ(goblin.getHp(), goblin.getMaxHp());
+    EXPECT_NE(battle.getBattleLog().find("No item"), std::string::npos);
 }
-*/
+
+TEST(CombatSystemTest, ActionsAfterBattleEndsHaveNoEffect) {
+    Hero hero("Hero", Stats{.maxHp = 100, .attack = 200, .defense = 0, .speed = 20});
+    Goblin goblin;
+    CombatSystem battle(hero, goblin);
+
+    battle.attack();
+    ASSERT_FALSE(battle.isActive());
+    int expAfterWin = hero.getExp();
+    int hpAfterWin = hero.getHp();
+    std::string logAfterWin = battle.getBattleLog();
+
+    // Repeated calls on an inactive battle should be ignored
+    battle.attack();
+    battle.useConsumable(0);
+    battle.run();
+
+    EXPECT_FALSE(battle.isActive());
+    EXPECT_EQ(hero.getExp(), expAfterWin);
+    EXPECT_EQ(hero.getHp(), hpAfterWin);
+    EXPECT_EQ(battle.getBattleLog(), logAfterWin);
+}
 
 // ==========================================
 // 3. CombatSystem Turn Order & Outcomes
