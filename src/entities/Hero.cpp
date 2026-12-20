@@ -44,7 +44,7 @@ void Hero::restoreAllAbilitiesPP() {
     }
 }
 
-// inventory methods
+// consumable methods
 const Inventory& Hero::getInventory() const {
     return inventory_;
 }
@@ -75,6 +75,15 @@ bool Hero::addRelic(std::unique_ptr<Relic> relic) {
     return add;
 }
 
+bool Hero::hasFreeConsumableSlot() const {
+    return inventory_.hasFreeConsumableSlot();
+}
+
+bool Hero::replaceConsumable(size_t index, std::unique_ptr<Consumable> consumable) {
+    return inventory_.replaceConsumable(index, std::move(consumable));
+}
+
+// relic methods
 bool Hero::replaceRelic(size_t index, std::unique_ptr<Relic> relic) {
     int oldMaxHp = getMaxHp();
     bool replace = inventory_.replaceRelic(index, std::move(relic));
@@ -87,4 +96,8 @@ bool Hero::replaceRelic(size_t index, std::unique_ptr<Relic> relic) {
     }
 
     return replace;
+}
+
+bool Hero::hasFreeRelicSlot() const {
+    return inventory_.hasFreeRelicSlot();
 }

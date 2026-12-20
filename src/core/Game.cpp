@@ -36,6 +36,7 @@ void Game::resetGame() {
     hero_->addRelic(std::make_unique<RubyHeart>());
     hero_->addRelic(std::make_unique<SwiftBoots>());
     hero_->addRelic(std::make_unique<BerserkerFang>());
+    hero_->addRelic(std::make_unique<PoligonSlayer>());
 
     hero_->addConsumable(std::make_unique<HealthPotion>());
     hero_->addConsumable(std::make_unique<Ether>());

@@ -21,3 +21,8 @@ class BerserkerFang : public Relic {
 public:
     BerserkerFang() : Relic("Berserker Fang", "+10 attack, -5 defense", Stats{.attack = 10, .defense = -5}) {}
 };
+
+class PoligonSlayer : public Relic {
+public:
+    PoligonSlayer() : Relic("Poligon Slayer", "+777 attack", Stats{.attack = 777}) {}
+};

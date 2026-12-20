@@ -12,4 +12,7 @@ public:
         : Item(name, description), bonusStats_(stats) {}
 
     const Stats& getBonusStats() const { return bonusStats_; }
+    ItemType getType() const override { return ItemType::Relic; }
+    CollectResult tryCollect(Hero& hero) override;
+    bool replaceSlot(Hero& hero, size_t index) override;
 };

@@ -11,7 +11,7 @@ private:
     std::vector<std::unique_ptr<Consumable>> consumables_;
     static constexpr size_t MAX_CONSUMABLES = 4;
     std::vector<std::unique_ptr<Relic>> relics_;
-    static constexpr size_t MAX_RELICS = 3;
+    static constexpr size_t MAX_RELICS = 4;
 
 public:
     Inventory() = default;
@@ -22,6 +22,7 @@ public:
     const std::vector<std::unique_ptr<Consumable>>& getConsumables() const;
     Consumable* getConsumable(size_t index);
     bool removeConsumable(size_t index);
+    bool replaceConsumable(size_t index, std::unique_ptr<Consumable> consumable);
 
     // relic methods
     bool hasFreeRelicSlot() const;

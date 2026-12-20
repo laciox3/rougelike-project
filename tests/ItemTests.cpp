@@ -7,6 +7,7 @@
 #include "entities/Enemies.hpp"
 #include "entities/Hero.hpp"
 #include "items/Abilities.hpp"
+#include "items/AbilityScroll.hpp"
 #include "items/Consumables.hpp"
 #include "items/Inventory.hpp"
 #include "items/Relics.hpp"
@@ -97,17 +98,18 @@ TEST(InventoryTest, EnforcesRelicSlotLimitAndRejectsInvalidOperations) {
     EXPECT_TRUE(inv.addRelic(std::make_unique<IronRing>()));
     EXPECT_TRUE(inv.addRelic(std::make_unique<SwiftBoots>()));
     EXPECT_TRUE(inv.addRelic(std::make_unique<RubyHeart>()));
+    EXPECT_TRUE(inv.addRelic(std::make_unique<BerserkerFang>()));
 
     EXPECT_FALSE(inv.hasFreeRelicSlot());
-    EXPECT_EQ(inv.getRelics().size(), 3);
+    EXPECT_EQ(inv.getRelics().size(), 4);
 
     // 4th relic should be rejected
-    EXPECT_FALSE(inv.addRelic(std::make_unique<BerserkerFang>()));
-    EXPECT_EQ(inv.getRelics().size(), 3);
+    EXPECT_FALSE(inv.addRelic(std::make_unique<PoligonSlayer>()));
+    EXPECT_EQ(inv.getRelics().size(), 4);
 
     // Invalid get / replace indices and nullptr
-    EXPECT_EQ(inv.getRelic(3), nullptr);
-    EXPECT_FALSE(inv.replaceRelic(3, std::make_unique<BerserkerFang>()));
+    EXPECT_EQ(inv.getRelic(4), nullptr);
+    EXPECT_FALSE(inv.replaceRelic(4, std::make_unique<BerserkerFang>()));
     EXPECT_FALSE(inv.replaceRelic(0, nullptr));
     EXPECT_NE(inv.getRelic(0), nullptr);
     EXPECT_EQ(inv.getRelic(0)->getName(), "Iron ring");
@@ -273,4 +275,147 @@ TEST(CombatInventoryTest, SetMenuStateUpdatesBattleLogForInventoryStates) {
     hero.addConsumable(std::make_unique<HealthPotion>());
     battle.setMenuState(CombatMenuState::InventorySelect);
     EXPECT_NE(battle.getBattleLog().find("item"), std::string::npos);
+}
+
+// ==========================================
+// 4. AbilityScroll & Polymorphic Item Collection / Swapping
+// ==========================================
+
+TEST(AbilityScrollTest, MetadataAndEmptyScrollAreHandledSafely) {
+    AbilityScroll slashScroll(std::make_unique<Slash>());
+    EXPECT_EQ(slashScroll.getType(), ItemType::AbilityScroll);
+    EXPECT_EQ(slashScroll.getName(), "Scroll: Slash");
+    EXPECT_EQ(slashScroll.getDescription(), "Deal 1,5 x attack");
+    ASSERT_NE(slashScroll.getAbility(), nullptr);
+    EXPECT_EQ(slashScroll.getAbility()->getName(), "Slash");
+
+    Hero hero("Hero");
+    AbilityScroll emptyScroll(nullptr);
+    EXPECT_EQ(emptyScroll.getName(), "Empty Scroll");
+    EXPECT_EQ(emptyScroll.getDescription(), "No ability");
+    EXPECT_EQ(emptyScroll.getAbility(), nullptr);
+    EXPECT_EQ(emptyScroll.tryCollect(hero), CollectResult::Failed);
+    EXPECT_FALSE(emptyScroll.replaceSlot(hero, 1));
+}
+
+TEST(AbilityScrollTest, TryCollectAddsWhenFreeAndRequestsSwapWhenFullWithoutLosingAbility) {
+    Hero hero("Hero");
+    std::unique_ptr<Item> slashItem = std::make_unique<AbilityScroll>(std::make_unique<Slash>());
+
+    EXPECT_EQ(slashItem->tryCollect(hero), CollectResult::Collected);
+    ASSERT_EQ(hero.getAbilities().size(), 2);
+    EXPECT_EQ(hero.getAbility(1)->getName(), "Slash");
+
+    // Re-collecting an already consumed scroll should fail safely
+    EXPECT_EQ(slashItem->tryCollect(hero), CollectResult::Failed);
+
+    // Fill remaining ability slots (total 4)
+    ASSERT_TRUE(hero.addAbility(std::make_unique<Drain>()));
+    ASSERT_TRUE(hero.addAbility(std::make_unique<Slash>()));
+    ASSERT_FALSE(hero.hasFreeAbilitySlot());
+
+    // When full, scroll must return NeedsAbilitySwap and keep its ability intact
+    auto healScroll = std::make_unique<AbilityScroll>(std::make_unique<Heal>());
+    EXPECT_EQ(healScroll->tryCollect(hero), CollectResult::NeedsAbilitySwap);
+    ASSERT_NE(healScroll->getAbility(), nullptr);
+    EXPECT_EQ(healScroll->getAbility()->getName(), "Heal");
+}
+
+TEST(AbilityScrollTest, ReplaceSlotProtectsBasicAttackAndPreservesAbilityOnInvalidIndex) {
+    Hero hero("Hero");
+    hero.addAbility(std::make_unique<Slash>());
+    hero.addAbility(std::make_unique<Drain>());
+    hero.addAbility(std::make_unique<Slash>());
+
+    AbilityScroll healScroll(std::make_unique<Heal>());
+
+    // Slot 0 (Basic Attack) is locked -> rejected, scroll keeps its ability
+    EXPECT_FALSE(healScroll.replaceSlot(hero, 0));
+    EXPECT_EQ(hero.getAbility(0)->getName(), "Basic Attack");
+    ASSERT_NE(healScroll.getAbility(), nullptr);
+
+    // Out-of-bounds index -> rejected, scroll keeps its ability
+    EXPECT_FALSE(healScroll.replaceSlot(hero, 10));
+    ASSERT_NE(healScroll.getAbility(), nullptr);
+
+    // Valid slot (index 2) -> replaced successfully and scroll becomes empty
+    EXPECT_TRUE(healScroll.replaceSlot(hero, 2));
+    EXPECT_EQ(hero.getAbility(2)->getName(), "Heal");
+    EXPECT_EQ(healScroll.getAbility(), nullptr);
+    EXPECT_FALSE(healScroll.replaceSlot(hero, 1));
+}
+
+TEST(PolymorphicItemTest, RelicTryCollectAndReplaceSlotWorkThroughItemBase) {
+    Hero hero("Hero"); // base: 120 HP, 15 ATK, 25 DEF, 8 SPD
+
+    std::unique_ptr<Item> r1 = std::make_unique<RubyHeart>();
+    std::unique_ptr<Item> r2 = std::make_unique<IronRing>();
+    std::unique_ptr<Item> r3 = std::make_unique<SwiftBoots>();
+    std::unique_ptr<Item> r4 = std::make_unique<BerserkerFang>();
+
+    EXPECT_EQ(r1->getType(), ItemType::Relic);
+    EXPECT_EQ(r1->tryCollect(hero), CollectResult::Collected);
+    EXPECT_EQ(r2->tryCollect(hero), CollectResult::Collected);
+    EXPECT_EQ(r3->tryCollect(hero), CollectResult::Collected);
+    EXPECT_EQ(r4->tryCollect(hero), CollectResult::Collected);
+    EXPECT_FALSE(hero.hasFreeRelicSlot());
+    ASSERT_EQ(hero.getMaxHp(), 150);
+    ASSERT_EQ(hero.getHp(), 150);
+
+    // 5th relic requests swap
+    std::unique_ptr<Item> r5 = std::make_unique<PoligonSlayer>();
+    EXPECT_EQ(r5->tryCollect(hero), CollectResult::NeedsRelicSwap);
+
+    // Invalid slot fails, valid slot 0 replaces RubyHeart and clamps HP to 120
+    EXPECT_FALSE(r5->replaceSlot(hero, 4));
+    EXPECT_TRUE(r5->replaceSlot(hero, 0));
+    EXPECT_EQ(hero.getMaxHp(), 120);
+    EXPECT_EQ(hero.getHp(), 120);
+    EXPECT_EQ(hero.getAttack(), 15 + 10 + 777);
+}
+
+TEST(PolymorphicItemTest, ConsumableTryCollectCloneAndReplaceSlotWorkThroughItemBase) {
+    Hero hero("Hero", Stats{.maxHp = 100, .attack = 15, .defense = 0, .speed = 10});
+    hero.addAbility(std::make_unique<Slash>());
+
+    std::unique_ptr<Item> c1 = std::make_unique<HealthPotion>();
+    std::unique_ptr<Item> c2 = std::make_unique<Ether>();
+    std::unique_ptr<Item> c3 = std::make_unique<HealthPotion>();
+    std::unique_ptr<Item> c4 = std::make_unique<HealthPotion>();
+
+    EXPECT_EQ(c1->getType(), ItemType::Consumable);
+    EXPECT_EQ(c1->tryCollect(hero), CollectResult::Collected);
+    EXPECT_EQ(c2->tryCollect(hero), CollectResult::Collected);
+    EXPECT_EQ(c3->tryCollect(hero), CollectResult::Collected);
+    EXPECT_EQ(c4->tryCollect(hero), CollectResult::Collected);
+    EXPECT_FALSE(hero.hasFreeConsumableSlot());
+
+    // Verify clone preserved concrete subclass types and behavior
+    ASSERT_EQ(hero.getConsumable(0)->getName(), "Health Potion");
+    ASSERT_EQ(hero.getConsumable(1)->getName(), "Ether");
+    hero.takeDamage(50);
+    EXPECT_TRUE(hero.getConsumable(0)->canUse(hero));
+    EXPECT_FALSE(hero.getConsumable(1)->canUse(hero));
+
+    // 5th consumable requests swap
+    std::unique_ptr<Item> c5 = std::make_unique<Ether>();
+    EXPECT_EQ(c5->tryCollect(hero), CollectResult::NeedsConsumableSwap);
+
+    // Invalid slot fails, valid slot 0 replaces HealthPotion with Ether
+    EXPECT_FALSE(c5->replaceSlot(hero, 4));
+    EXPECT_TRUE(c5->replaceSlot(hero, 0));
+    EXPECT_EQ(hero.getConsumable(0)->getName(), "Ether");
+}
+
+TEST(InventoryTest, ReplaceConsumableReplacesValidSlotAndRejectsInvalid) {
+    Hero hero("Hero");
+    hero.addConsumable(std::make_unique<HealthPotion>());
+    ASSERT_EQ(hero.getConsumable(0)->getName(), "Health Potion");
+
+    EXPECT_FALSE(hero.replaceConsumable(0, nullptr));
+    EXPECT_FALSE(hero.replaceConsumable(3, std::make_unique<Ether>()));
+    EXPECT_EQ(hero.getConsumable(0)->getName(), "Health Potion");
+
+    EXPECT_TRUE(hero.replaceConsumable(0, std::make_unique<Ether>()));
+    EXPECT_EQ(hero.getConsumable(0)->getName(), "Ether");
 }

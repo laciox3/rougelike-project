@@ -28,22 +28,25 @@ public:
     int getDefense() const override { return BaseStats_.defense + inventory_.getTotalRelicBonus().defense; }
     int getSpeed() const override { return BaseStats_.speed + inventory_.getTotalRelicBonus().speed; }
 
+    const Inventory& getInventory() const; // ui read
+
     // abilities methods
     const std::vector<std::unique_ptr<Ability>>& getAbilities() const;
     Ability* getAbility(size_t index); // return ability index
     void restoreAllAbilitiesPP();      // used to restore pp
-
-    // TODO: implement abilitiy scrolls
-    // methods for scrolls usage
     bool hasFreeAbilitySlot() const;
     bool addAbility(std::unique_ptr<Ability> ability);
     bool replaceAbility(size_t index, std::unique_ptr<Ability> ability);
 
-    // inventory methods
-    const Inventory& getInventory() const; // ui read
+    // consumable methods
     bool addConsumable(std::unique_ptr<Consumable> consumable);
     Consumable* getConsumable(size_t index);
+    bool hasFreeConsumableSlot() const;
+    bool replaceConsumable(size_t index, std::unique_ptr<Consumable> consumable);
     bool removeConsumable(size_t index);
+
+    // relic methods
     bool addRelic(std::unique_ptr<Relic> relic);
     bool replaceRelic(size_t index, std::unique_ptr<Relic> relic);
+    bool hasFreeRelicSlot() const;
 };

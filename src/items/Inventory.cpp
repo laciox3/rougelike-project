@@ -29,6 +29,13 @@ bool Inventory::removeConsumable(size_t index) {
     return true;
 }
 
+bool Inventory::replaceConsumable(size_t index, std::unique_ptr<Consumable> consumable) {
+    if (index >= consumables_.size() || !consumable) return false;
+
+    consumables_[index] = std::move(consumable);
+    return true;
+}
+
 // relic methods
 bool Inventory::hasFreeRelicSlot() const {
     return relics_.size() < MAX_RELICS;
@@ -46,6 +53,7 @@ bool Inventory::replaceRelic(size_t index, std::unique_ptr<Relic> relic) {
     relics_[index] = std::move(relic);
     return true;
 }
+
 const std::vector<std::unique_ptr<Relic>>& Inventory::getRelics() const {
     return relics_;
 }
