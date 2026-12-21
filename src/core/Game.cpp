@@ -7,7 +7,7 @@
 
 #include <iostream>
 
-Game::Game() : window_(sf::VideoMode(1024, 768), "Rougelike") {
+Game::Game(std::unique_ptr<ILootFactory> lootFactory) : window_(sf::VideoMode(1024, 768), "Rougelike"), lootFactory_(std::move(lootFactory)) {
     window_.setFramerateLimit(60);
     resetGame(); // new game
 }
@@ -27,19 +27,26 @@ void Game::resetGame() {
     floor_ = DungeonFloor();             // Reset the dungeon floor
     activeBattle_.reset();               // Clear any active battle
     gameState_ = GameState::Exploration; // Set game state to exploration
+    pendingItem_.reset();                // reset pending items
+
+    while (!itemQueue_.empty()) {
+        itemQueue_.pop();
+    }
 
     // TEMP ITEMS ADD FOR TESTING PURPOSES (REMOVE LATER!!!)
-    hero_->addAbility(std::make_unique<Slash>());
-    hero_->addAbility(std::make_unique<Drain>());
-    hero_->addAbility(std::make_unique<Heal>());
+    // hero_->addAbility(std::make_unique<Slash>());
+    // hero_->addAbility(std::make_unique<Drain>());
+    // hero_->addAbility(std::make_unique<Heal>());
 
-    hero_->addRelic(std::make_unique<RubyHeart>());
-    hero_->addRelic(std::make_unique<SwiftBoots>());
-    hero_->addRelic(std::make_unique<BerserkerFang>());
-    hero_->addRelic(std::make_unique<PoligonSlayer>());
+    // hero_->addRelic(std::make_unique<RubyHeart>());
+    // hero_->addRelic(std::make_unique<SwiftBoots>());
+    // hero_->addRelic(std::make_unique<BerserkerFang>());
+    // hero_->addRelic(std::make_unique<IronRing>());
 
-    hero_->addConsumable(std::make_unique<HealthPotion>());
-    hero_->addConsumable(std::make_unique<Ether>());
+    // hero_->addConsumable(std::make_unique<HealthPotion>());
+    // hero_->addConsumable(std::make_unique<Ether>());
+
+    offerItem(lootFactory_->createRandomScroll());
 }
 
 void Game::handleExplorationInput(sf::Keyboard::Key key) {
@@ -109,8 +116,20 @@ void Game::handleCombatInput(sf::Keyboard::Key key) {
 
     if (!activeBattle_->isActive()) {
         if (key == sf::Keyboard::Enter) {
+            bool won = !activeBattle_->getEnemy().isAlive(); // only if won (run doesnt count)
+            int levelsGained = activeBattle_->getLevelsGained();
+            bool relicDrop = activeBattle_->getEnemy().dropsRelic();
+
             activeBattle_.reset(); // End of the battle
             gameState_ = GameState::Exploration;
+
+            if (won) {
+                for (int i = 0; i < levelsGained; ++i) {
+                    offerItem(lootFactory_->createRandomScroll());
+                }
+
+                offerItem(lootFactory_->createEnemyDrop(relicDrop));
+            }
         }
         return;
     }
@@ -213,6 +232,9 @@ void Game::processEvents() {
                 case GameState::Combat:
                     handleCombatInput(event.key.code);
                     break;
+                case GameState::ItemSwap:
+                    handleItemSwapInput(event.key.code);
+                    break;
                 case GameState::GameOver:
                     handleGameOverInput(event.key.code);
                     break;
@@ -235,10 +257,84 @@ void Game::render() {
                 combatRenderer_.render(window_, *activeBattle_);
             }
             break;
+        case GameState::ItemSwap:
+            if (pendingItem_) {
+                itemSwapRenderer_.render(window_, *hero_, *pendingItem_, pendingSwapType_);
+            }
+            break;
         case GameState::GameOver:
             combatRenderer_.renderGameOver(window_);
             break;
     }
 
     window_.display();
+}
+
+// loot methods
+
+void Game::offerItem(std::unique_ptr<Item> item) {
+    if (!item) return;
+
+    itemQueue_.push(std::move(item));
+
+    if (gameState_ != GameState::ItemSwap) processNextItem();
+}
+
+void Game::processNextItem() {
+    while (!itemQueue_.empty()) {
+        auto item = std::move(itemQueue_.front()); // grabs firts item in queue
+        itemQueue_.pop();
+
+        CollectResult result = item->tryCollect(*hero_);
+        if (result != CollectResult::Collected && result != CollectResult::Failed) {
+            pendingItem_ = std::move(item);
+            pendingSwapType_ = result;
+            gameState_ = GameState::ItemSwap;
+            return;
+        }
+    }
+
+    gameState_ = GameState::Exploration; // if queue is empty
+}
+
+void Game::handleItemSwapInput(sf::Keyboard::Key key) {
+    if (!pendingItem_) return;
+
+    switch (key) {
+        case sf::Keyboard::Num1:
+            if (pendingItem_->replaceSlot(*hero_, 0)) {
+                pendingItem_.reset();
+                processNextItem();
+            }
+            break;
+
+        case sf::Keyboard::Num2:
+            if (pendingItem_->replaceSlot(*hero_, 1)) {
+                pendingItem_.reset();
+                processNextItem();
+            }
+            break;
+
+        case sf::Keyboard::Num3:
+            if (pendingItem_->replaceSlot(*hero_, 2)) {
+                pendingItem_.reset();
+                processNextItem();
+            }
+            break;
+
+        case sf::Keyboard::Num4:
+            if (pendingItem_->replaceSlot(*hero_, 3)) {
+                pendingItem_.reset();
+                processNextItem();
+            }
+            break;
+
+        case sf::Keyboard::BackSpace: // discard item
+            pendingItem_.reset();
+            processNextItem();
+            break;
+
+        default:
+            break;
+    }
 }

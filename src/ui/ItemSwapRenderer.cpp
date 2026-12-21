@@ -44,7 +44,7 @@ void ItemSwapRenderer::render(sf::RenderWindow& window, const Hero& hero, const 
     newItemBox.setOutlineColor(sf::Color(255, 215, 80));
     window.draw(newItemBox);
 
-    drawText(window, "New: " + newItem.getName(), 192.f, 190.f, 20, sf::Color(255, 215, 80), true);
+    drawText(window, newItem.getName(), 192.f, 190.f, 20, sf::Color(255, 215, 80), true);
     drawText(window, newItem.getDescription(), 192.f, 226.f, 16, sf::Color(210, 215, 225));
 
     // Current slots list

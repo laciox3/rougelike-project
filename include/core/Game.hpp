@@ -6,13 +6,17 @@
 #include "entities/Hero.hpp"
 #include "core/CombatSystem.hpp"
 #include "ui/CombatRenderer.hpp"
+#include "items/ILootFactory.hpp"
+#include "ui/ItemSwapRenderer.hpp"
 
 #include <memory>
+#include <queue>
 
 enum class GameState {
     Exploration,
     Combat,
-    GameOver
+    GameOver,
+    ItemSwap
 };
 
 class Game {
@@ -30,6 +34,7 @@ private:
     void handleExplorationInput(sf::Keyboard::Key key);
     void handleCombatInput(sf::Keyboard::Key key);
     void handleGameOverInput(sf::Keyboard::Key key);
+    void handleItemSwapInput(sf::Keyboard::Key key);
 
     void processEvents();
     void update();
@@ -37,7 +42,17 @@ private:
 
     void resetGame();
 
+    // loot management
+    std::unique_ptr<ILootFactory> lootFactory_;
+    ItemSwapRenderer itemSwapRenderer_;
+    std::queue<std::unique_ptr<Item>> itemQueue_; // queue for pending items
+    std::unique_ptr<Item> pendingItem_;
+    CollectResult pendingSwapType_ = CollectResult::Collected;
+
+    void offerItem(std::unique_ptr<Item> item);
+    void processNextItem();
+
 public:
-    Game();
+    explicit Game(std::unique_ptr<ILootFactory> lootFactory);
     void run();
 };

@@ -17,9 +17,13 @@ void CombatSystem::enemyTurn() {
 
 void CombatSystem::checkBattleEnd() {
     if (enemy_.isAlive() == false) {
-        hero_.gainExp(enemy_.getExpReward());
         battleLog_ = "You defeated " + enemy_.getName() + " and gained " + std::to_string(enemy_.getExpReward()) + " EXP!\n";
         battleActive_ = false;
+
+        levelsGained_ = hero_.gainExp(enemy_.getExpReward());
+        if (levelsGained_ > 0) {
+            battleLog_ += "\nLEVEL UP! Reached level " + std::to_string(hero_.getLevel()) + "!\n";
+        }
     }
 
     if (hero_.isAlive() == false) {

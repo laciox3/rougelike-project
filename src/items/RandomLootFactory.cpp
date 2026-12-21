@@ -24,25 +24,19 @@ std::unique_ptr<Item> RandomLootFactory::createRandomScroll() {
     }
 }
 std::unique_ptr<Item> RandomLootFactory::createRandomRelic() {
-    std::uniform_int_distribution<int> dist(0, 3);
+    std::uniform_int_distribution<int> dist(0, 99);
     int roll = dist(rng_);
 
-    switch (roll) {
-        case 0:
-            return std::make_unique<IronRing>();
+    if (roll < 4)
+        return std::make_unique<PoligonSlayer>();
+    if (roll >= 4 && roll < 28)
+        return std::make_unique<IronRing>();
+    if (roll >= 28 && roll < 52)
+        return std::make_unique<RubyHeart>();
+    if (roll >= 52 && roll < 76)
+        return std::make_unique<BerserkerFang>();
 
-        case 1:
-            return std::make_unique<SwiftBoots>();
-
-        case 2:
-            return std::make_unique<BerserkerFang>();
-
-        case 3:
-            return std::make_unique<RubyHeart>();
-
-        default:
-            return std::make_unique<IronRing>();
-    }
+    return std::make_unique<SwiftBoots>();
 }
 
 std::unique_ptr<Item> RandomLootFactory::createRandomConsumable() {
@@ -53,4 +47,19 @@ std::unique_ptr<Item> RandomLootFactory::createRandomConsumable() {
         return std::make_unique<HealthPotion>();
     else
         return std::make_unique<Ether>();
+}
+
+std::unique_ptr<Item> RandomLootFactory::createEnemyDrop(bool dropsRelic) {
+    // boss drops relic and enemy has chance to drop consumable
+    if (dropsRelic) {
+        return createRandomRelic();
+    } else {
+        std::uniform_int_distribution<int> dist(0, 99);
+        int roll = dist(rng_);
+
+        if (roll < 50)
+            return nullptr;
+        else
+            return createRandomConsumable();
+    }
 }

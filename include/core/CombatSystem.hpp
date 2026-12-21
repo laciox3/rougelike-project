@@ -25,6 +25,8 @@ private:
 
     CombatMenuState menuState_ = CombatMenuState::Main;
 
+    int levelsGained_;
+
 public:
     CombatSystem(Hero& hero, Enemy& enemy);
     ~CombatSystem() = default;
@@ -37,6 +39,7 @@ public:
 
     const Hero& getHero() const { return hero_; }
     const Enemy& getEnemy() const { return enemy_; }
+    int getLevelsGained() const { return levelsGained_; }
 
     // save text to string instead of printing
     const std::string& getBattleLog() const { return battleLog_; }

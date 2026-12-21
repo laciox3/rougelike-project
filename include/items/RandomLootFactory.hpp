@@ -15,4 +15,6 @@ public:
     std::unique_ptr<Item> createRandomScroll() override;
     std::unique_ptr<Item> createRandomRelic() override;
     std::unique_ptr<Item> createRandomConsumable() override;
+
+    std::unique_ptr<Item> createEnemyDrop(bool dropsRelic) override;
 };
