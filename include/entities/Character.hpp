@@ -2,7 +2,9 @@
 
 #include "core/Position.hpp"
 #include "core/Stats.hpp"
+
 #include <string>
+#include <algorithm>
 
 class Character {
 protected:
@@ -10,6 +12,8 @@ protected:
     Stats BaseStats_;
     int currentHp_;
     Position roomPos_;
+
+    void clampHp() { currentHp_ = std::min(currentHp_, getMaxHp()); }
 
 public:
     Character(const std::string& name, const Stats& stats)

@@ -99,36 +99,40 @@ TEST(AbilityTest, AbilityCannotBeUsedWhenPPReachesZero) {
     EXPECT_NE(log.find("Power Points"), std::string::npos);
 }
 
-TEST(AbilityTest, RestorePPClampsToMaxAndRejectsInvalidCases) {
+TEST(AbilityTest, RestorePPRestoresToMaxAndPreservesInfinitePP) {
     Hero hero("Hero");
     Goblin goblin;
 
-    // Infinite PP ability cannot be restored
+    // Infinite PP ability stays infinite after restorePP()
     BasicAttack basic;
-    EXPECT_FALSE(basic.restorePP(5));
+    EXPECT_TRUE(basic.hasInfinitePP());
+    basic.restorePP();
+    EXPECT_EQ(basic.getCurPP(), -1);
+    EXPECT_TRUE(basic.isUsable());
 
-    // Full PP ability or non-positive amount returns false
+    // Finite PP ability restores back to maxPP
     Heal heal; // maxPP = 7
-    EXPECT_FALSE(heal.restorePP(3));
-    EXPECT_FALSE(heal.restorePP(0));
-    EXPECT_FALSE(heal.restorePP(-2));
+    EXPECT_FALSE(heal.hasInfinitePP());
 
-    // Consume 3 PP -> 4/7
     heal.use(hero, goblin);
     heal.use(hero, goblin);
     heal.use(hero, goblin);
     ASSERT_EQ(heal.getCurPP(), 4);
 
-    // Partial restore -> 6/7
-    EXPECT_TRUE(heal.restorePP(2));
-    EXPECT_EQ(heal.getCurPP(), 6);
-
-    // Over-restore clamps to maxPP -> 7/7
-    EXPECT_TRUE(heal.restorePP(10));
+    heal.restorePP();
     EXPECT_EQ(heal.getCurPP(), 7);
+    EXPECT_TRUE(heal.isUsable());
 
-    // Already full again -> false
-    EXPECT_FALSE(heal.restorePP(1));
+    // Even from 0 PP, restorePP() makes it usable again
+    for (int i = 0; i < heal.getMaxPP(); ++i) {
+        heal.use(hero, goblin);
+    }
+    ASSERT_EQ(heal.getCurPP(), 0);
+    ASSERT_FALSE(heal.isUsable());
+
+    heal.restorePP();
+    EXPECT_EQ(heal.getCurPP(), 7);
+    EXPECT_TRUE(heal.isUsable());
 }
 
 // ==========================================
@@ -173,6 +177,25 @@ TEST(HeroAbilityTest, CanReplaceAbilityAndRejectsInvalidIndexOrNull) {
     EXPECT_FALSE(hero.replaceAbility(5, std::make_unique<Drain>()));
     EXPECT_FALSE(hero.replaceAbility(1, nullptr));
     EXPECT_EQ(hero.getAbility(1)->getName(), "Heal");
+}
+
+TEST(HeroAbilityTest, RestoreAllAbilitiesPPRestoresFiniteSkillsAndKeepsBasicInfinite) {
+    Hero hero("Hero");
+    hero.addAbility(std::make_unique<Slash>());
+    hero.addAbility(std::make_unique<Heal>());
+    Goblin goblin;
+
+    hero.getAbility(1)->use(hero, goblin);
+    hero.getAbility(2)->use(hero, goblin);
+    ASSERT_LT(hero.getAbility(1)->getCurPP(), hero.getAbility(1)->getMaxPP());
+    ASSERT_LT(hero.getAbility(2)->getCurPP(), hero.getAbility(2)->getMaxPP());
+
+    hero.restoreAllAbilitiesPP();
+
+    EXPECT_TRUE(hero.getAbility(0)->hasInfinitePP());
+    EXPECT_EQ(hero.getAbility(0)->getCurPP(), -1);
+    EXPECT_EQ(hero.getAbility(1)->getCurPP(), hero.getAbility(1)->getMaxPP());
+    EXPECT_EQ(hero.getAbility(2)->getCurPP(), hero.getAbility(2)->getMaxPP());
 }
 
 // ==========================================

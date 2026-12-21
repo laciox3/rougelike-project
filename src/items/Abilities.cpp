@@ -4,13 +4,6 @@
 
 #include <algorithm>
 
-bool Ability::restorePP(int amount) {
-    if (curPP_ >= maxPP_ || maxPP_ < 0 || amount <= 0) return false;
-
-    curPP_ = std::min(maxPP_, curPP_ + amount);
-    return true;
-}
-
 std::string BasicAttack::execute(Hero& user, Enemy& target) {
     int damage = target.takeDamage(user.getAttack());
     return user.getName() + " used " + name_ + " on " + target.getName() + " for " + std::to_string(damage) + " dmg!";

@@ -29,7 +29,9 @@ public:
 
     bool isUsable() const { return maxPP_ < 0 || curPP_ > 0; } // cant use ability if 0
 
-    bool restorePP(int amount); // change PP with potions or else
+    void restorePP() { curPP_ = maxPP_; } // change PP with potions or else
 
     std::string use(Hero& user, Enemy& target); // template method for execute(), getCurPP()
+
+    bool hasInfinitePP() const { return maxPP_ < 0; }
 };

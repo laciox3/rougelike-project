@@ -7,7 +7,8 @@
 
 enum class CombatMenuState {
     Main,
-    AbilitySelect
+    AbilitySelect,
+    InventorySelect
 };
 
 class CombatSystem {
@@ -31,7 +32,7 @@ public:
     bool isActive() const { return battleActive_; }
 
     void attack(size_t abilityIndex = 0);
-    void inventory();
+    void useConsumable(size_t itemIndex);
     void run();
 
     const Hero& getHero() const { return hero_; }

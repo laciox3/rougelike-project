@@ -1,7 +1,9 @@
 // AI generated unit tests by Antigravity
 
 #include <gtest/gtest.h>
+#include <memory>
 
+#include "entities/Enemies.hpp"
 #include "world/Tile.hpp"
 #include "world/Room.hpp"
 #include "world/DungeonFloor.hpp"
@@ -104,6 +106,23 @@ TEST(RoomTest, AddDoorPlacesWalkableDoorsOnCorrectWalls) {
     EXPECT_TRUE(room.canMoveTo(midX, maxY));
     EXPECT_TRUE(room.canMoveTo(0, midY));
     EXPECT_TRUE(room.canMoveTo(maxX, midY));
+}
+
+TEST(RoomTest, GetEnemyAtFindsLivingEnemyAndIgnoresDeadOrEmptyTiles) {
+    Room room;
+    auto goblin = std::make_unique<Goblin>();
+    goblin->setPosition(4, 3);
+    room.addEnemy(std::move(goblin));
+
+    Enemy* found = room.getEnemyAt(4, 3);
+    ASSERT_NE(found, nullptr);
+    EXPECT_EQ(found->getName(), "Goblin");
+    EXPECT_EQ(room.getEnemyAt(2, 2), nullptr);
+
+    // Dead enemy should no longer block or be returned
+    found->takeDamage(999);
+    ASSERT_FALSE(found->isAlive());
+    EXPECT_EQ(room.getEnemyAt(4, 3), nullptr);
 }
 
 // ==========================================

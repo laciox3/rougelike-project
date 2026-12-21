@@ -60,8 +60,24 @@ TEST(CharacterTest, HealRestoresHpWithoutExceedingMaxHp) {
     EXPECT_EQ(hero.getHp(), 65);
 
     // Overhealing should clamp to maxHp
-    hero.heal(500);
+    int restored = hero.heal(500);
+    EXPECT_EQ(restored, 35);
     EXPECT_EQ(hero.getHp(), 100);
+}
+
+TEST(CharacterTest, NonPositiveDamageAndHealAmountsDoNothing) {
+    Character target("Target", Stats{.maxHp = 100, .attack = 10, .defense = 0, .speed = 10});
+
+    EXPECT_EQ(target.takeDamage(0), 0);
+    EXPECT_EQ(target.takeDamage(-25), 0);
+    EXPECT_EQ(target.getHp(), 100);
+
+    target.takeDamage(30);
+    ASSERT_EQ(target.getHp(), 70);
+
+    EXPECT_EQ(target.heal(0), 0);
+    EXPECT_EQ(target.heal(-20), 0);
+    EXPECT_EQ(target.getHp(), 70);
 }
 
 // ==========================================
