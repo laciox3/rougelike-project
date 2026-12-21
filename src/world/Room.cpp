@@ -44,3 +44,18 @@ Enemy* Room::getEnemyAt(int x, int y) const {
     }
     return nullptr;
 }
+
+// chest methods
+void Room::addChest(Position pos, std::unique_ptr<Item> loot) {
+    chests_.emplace_back(pos, std::move(loot));
+}
+
+Chest* Room::getChestAt(int x, int y) {
+    for (auto& chest : chests_) {
+        if (chest.getPosition().x == x && chest.getPosition().y == y) {
+            return &chest;
+        }
+    }
+
+    return nullptr;
+}

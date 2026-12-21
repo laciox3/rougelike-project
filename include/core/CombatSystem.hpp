@@ -25,7 +25,7 @@ private:
 
     CombatMenuState menuState_ = CombatMenuState::Main;
 
-    int levelsGained_;
+    int levelsGained_ = 0;
 
 public:
     CombatSystem(Hero& hero, Enemy& enemy);

@@ -15,5 +15,9 @@ public:
     DungeonFloor();
 
     const Room& getCurrentRoom() const { return rooms_[currentRoomY_][currentRoomX_]; }
+
+    // opening chests modifies chests object inside room
+    Room& getCurrentRoom() { return rooms_[currentRoomY_][currentRoomX_]; }
+
     void changeRoom(int dx, int dy);
 };

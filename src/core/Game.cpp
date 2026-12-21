@@ -1,6 +1,8 @@
 #include "core/Game.hpp"
 #include "ui/RoomRenderer.hpp"
 #include "core/CombatSystem.hpp"
+
+// delete later
 #include "items/Abilities.hpp"
 #include "items/Consumables.hpp"
 #include "items/Relics.hpp"
@@ -46,7 +48,11 @@ void Game::resetGame() {
     // hero_->addConsumable(std::make_unique<HealthPotion>());
     // hero_->addConsumable(std::make_unique<Ether>());
 
+    // random ability on reset
     offerItem(lootFactory_->createRandomScroll());
+
+    // geenrate one chest with poligon slayer
+    floor_.getCurrentRoom().addChest(Position{2, 6}, std::make_unique<PoligonSlayer>());
 }
 
 void Game::handleExplorationInput(sf::Keyboard::Key key) {
@@ -74,12 +80,19 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
 
     if (nextX == pos.x && nextY == pos.y) return;
 
-    const Room& currentRoom = floor_.getCurrentRoom();
+    Room& currentRoom = floor_.getCurrentRoom();
     if (!currentRoom.canMoveTo(nextX, nextY)) return;
+
     Enemy* enemy = currentRoom.getEnemyAt(nextX, nextY);
     if (enemy != nullptr) {
         activeBattle_ = std::make_unique<CombatSystem>(*hero_, *enemy);
         gameState_ = GameState::Combat;
+        return;
+    }
+
+    Chest* chest = currentRoom.getChestAt(nextX, nextY);
+    if (chest != nullptr) {
+        if (!chest->isOpened()) offerItem(chest->open());
         return;
     }
 

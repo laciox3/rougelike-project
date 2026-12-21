@@ -3,6 +3,7 @@
 #include "Tile.hpp"
 #include "core/Position.hpp"
 #include "entities/Enemy.hpp"
+#include "world/Chest.hpp"
 
 #include <vector>
 #include <memory>
@@ -16,6 +17,9 @@ private:
 
     // enemies container
     std::vector<std::unique_ptr<Enemy>> enemies_;
+
+    // chsets
+    std::vector<Chest> chests_;
 
 public:
     Room();
@@ -39,4 +43,9 @@ public:
 
     // check enemy colision
     Enemy* getEnemyAt(int x, int y) const;
+
+    // chest methods
+    void addChest(Position pos, std::unique_ptr<Item> loot);
+    const std::vector<Chest>& getChests() const { return chests_; }
+    Chest* getChestAt(int x, int y);
 };

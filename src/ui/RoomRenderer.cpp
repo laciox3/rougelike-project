@@ -87,4 +87,18 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
         enemyShape.setOutlineColor(sf::Color::Black);
         window.draw(enemyShape);
     }
+
+    for (const auto& chest : room.getChests()) {
+        sf::RectangleShape chestShape(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
+        chestShape.setPosition(chest.getPosition().x * tileSize, chest.getPosition().y * tileSize);
+
+        if (!chest.isOpened())
+            chestShape.setFillColor(sf::Color(220, 175, 45)); // gold if not opened
+        else
+            chestShape.setFillColor(sf::Color(90, 75, 60)); // grey if opened
+
+        chestShape.setOutlineThickness(-2.f);
+        chestShape.setOutlineColor(sf::Color::Black);
+        window.draw(chestShape);
+    }
 }

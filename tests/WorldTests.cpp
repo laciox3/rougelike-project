@@ -4,6 +4,8 @@
 #include <memory>
 
 #include "entities/Enemies.hpp"
+#include "items/Relics.hpp"
+#include "world/Chest.hpp"
 #include "world/Tile.hpp"
 #include "world/Room.hpp"
 #include "world/DungeonFloor.hpp"
@@ -123,6 +125,44 @@ TEST(RoomTest, GetEnemyAtFindsLivingEnemyAndIgnoresDeadOrEmptyTiles) {
     found->takeDamage(999);
     ASSERT_FALSE(found->isAlive());
     EXPECT_EQ(room.getEnemyAt(4, 3), nullptr);
+}
+
+TEST(ChestTest, OpenTransfersLootOnceAndMarksChestAsOpened) {
+    Chest chest(Position{3, 5}, std::make_unique<IronRing>());
+
+    EXPECT_EQ(chest.getPosition().x, 3);
+    EXPECT_EQ(chest.getPosition().y, 5);
+    EXPECT_FALSE(chest.isOpened());
+
+    std::unique_ptr<Item> loot = chest.open();
+    ASSERT_NE(loot, nullptr);
+    EXPECT_EQ(loot->getName(), "Iron ring");
+    EXPECT_TRUE(chest.isOpened());
+
+    // Second open returns nullptr
+    EXPECT_EQ(chest.open(), nullptr);
+}
+
+TEST(RoomTest, AddChestAndGetChestAtHandleClosedAndOpenedChests) {
+    Room room;
+    room.addChest(Position{4, 3}, std::make_unique<RubyHeart>());
+
+    ASSERT_EQ(room.getChests().size(), 1);
+    EXPECT_EQ(room.getChestAt(2, 2), nullptr);
+
+    Chest* chest = room.getChestAt(4, 3);
+    ASSERT_NE(chest, nullptr);
+    EXPECT_FALSE(chest->isOpened());
+
+    std::unique_ptr<Item> loot = chest->open();
+    ASSERT_NE(loot, nullptr);
+    EXPECT_EQ(loot->getName(), "Ruby Heart");
+
+    // Opened chest still occupies its tile (blocking movement) and yields no more loot
+    Chest* openedChest = room.getChestAt(4, 3);
+    ASSERT_NE(openedChest, nullptr);
+    EXPECT_TRUE(openedChest->isOpened());
+    EXPECT_EQ(openedChest->open(), nullptr);
 }
 
 // ==========================================
