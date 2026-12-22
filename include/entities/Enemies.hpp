@@ -26,7 +26,7 @@ class Boss : public Enemy {
 public:
     Boss(Direction facingDir = Direction::South)
         : Enemy("Boss", Stats{.maxHp = 100, .attack = 22, .defense = 20, .speed = 10},
-                150, facingDir, 5) {}
+                150, facingDir, 5, true) {}
 
     int specialCombatAction(Hero& target) override;
 };

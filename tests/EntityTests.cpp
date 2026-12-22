@@ -115,6 +115,35 @@ TEST(HeroTest, GainExpHandlesSingleAndMultipleLevelUps) {
     EXPECT_EQ(hero.getExp(), 70);
 }
 
+TEST(HeroTest, GainExpReturnsLevelsGainedAndIncreasesBaseStats) {
+    Hero hero("Hero", Stats{.maxHp = 100, .attack = 10, .defense = 10, .speed = 5});
+    hero.takeDamage(30); // 70/100 HP (defense 10 -> 30 * 100/110 = 27 dmg -> 73 HP)
+    int hpBefore = hero.getHp();
+
+    // Below threshold -> 0 levels gained, stats unchanged
+    EXPECT_EQ(hero.gainExp(50), 0);
+    EXPECT_EQ(hero.getMaxHp(), 100);
+    EXPECT_EQ(hero.getAttack(), 10);
+    EXPECT_EQ(hero.getDefense(), 10);
+    EXPECT_EQ(hero.getSpeed(), 5);
+
+    // 1 level up -> +10 maxHp (and +10 heal), +2 atk, +2 def, +1 spd
+    EXPECT_EQ(hero.gainExp(70), 1);
+    EXPECT_EQ(hero.getMaxHp(), 110);
+    EXPECT_EQ(hero.getHp(), hpBefore + 10);
+    EXPECT_EQ(hero.getAttack(), 12);
+    EXPECT_EQ(hero.getDefense(), 12);
+    EXPECT_EQ(hero.getSpeed(), 6);
+
+    // 2 level ups in one call (+250 EXP from 20 -> 270 -> +2 levels)
+    EXPECT_EQ(hero.gainExp(250), 2);
+    EXPECT_EQ(hero.getMaxHp(), 130);
+    EXPECT_EQ(hero.getHp(), hpBefore + 30);
+    EXPECT_EQ(hero.getAttack(), 16);
+    EXPECT_EQ(hero.getDefense(), 16);
+    EXPECT_EQ(hero.getSpeed(), 8);
+}
+
 // ==========================================
 // 3. Hero Default & Custom Stats Tests
 // ==========================================

@@ -21,7 +21,7 @@ public:
 
     int getLevel() const { return level_; }
     int getExp() const { return exp_; }
-    void gainExp(int amount);
+    int gainExp(int amount);
 
     int getMaxHp() const override { return BaseStats_.maxHp + inventory_.getTotalRelicBonus().maxHp; }
     int getAttack() const override { return BaseStats_.attack + inventory_.getTotalRelicBonus().attack; }

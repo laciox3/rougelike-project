@@ -84,6 +84,16 @@ TEST(EnemyCombatTest, EnemyCanSeeHeroOnlyWithinSightRangeAndFacingDirection) {
     EXPECT_FALSE(skeleton.canSeeHero(Position{8, 8}));
 }
 
+TEST(EnemyCombatTest, OnlyBossDropsRelicByDefault) {
+    Goblin goblin;
+    Skeleton skeleton;
+    Boss boss;
+
+    EXPECT_FALSE(goblin.dropsRelic());
+    EXPECT_FALSE(skeleton.dropsRelic());
+    EXPECT_TRUE(boss.dropsRelic());
+}
+
 // ==========================================
 // 2. CombatSystem State & Actions Tests
 // ==========================================
@@ -231,4 +241,28 @@ TEST(CombatSystemTest, MultiTurnBattleEndsInHeroDefeatAgainstBoss) {
     EXPECT_FALSE(hero.isAlive());
     EXPECT_TRUE(boss.isAlive());
     EXPECT_EQ(hero.getExp(), 0);
+}
+
+TEST(CombatSystemTest, LevelsGainedIsZeroDuringBattleAndSetOnlyOnVictory) {
+    Hero hero("Hero", Stats{.maxHp = 200, .attack = 70, .defense = 0, .speed = 20});
+    Boss boss; // maxHp = 100, defense = 20, expReward = 150
+
+    CombatSystem battle(hero, boss);
+
+    // First hit wounds boss but does not kill it -> no EXP or level up mid-battle
+    battle.attack();
+    ASSERT_TRUE(battle.isActive());
+    ASSERT_TRUE(boss.isAlive());
+    EXPECT_EQ(battle.getLevelsGained(), 0);
+    EXPECT_EQ(hero.getLevel(), 1);
+    EXPECT_EQ(hero.getExp(), 0);
+
+    // Second hit defeats boss -> 150 EXP -> 1 level gained and LEVEL UP in log
+    battle.attack();
+    EXPECT_FALSE(battle.isActive());
+    EXPECT_FALSE(boss.isAlive());
+    EXPECT_EQ(battle.getLevelsGained(), 1);
+    EXPECT_EQ(hero.getLevel(), 2);
+    EXPECT_EQ(hero.getExp(), 50);
+    EXPECT_NE(battle.getBattleLog().find("LEVEL UP"), std::string::npos);
 }

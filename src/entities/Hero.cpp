@@ -4,12 +4,23 @@
 Hero::Hero(const std::string& name, const Stats& stats)
     : Character(name, stats) { abilities_.push_back(std::make_unique<BasicAttack>()); }
 
-void Hero::gainExp(int amount) {
+int Hero::gainExp(int amount) {
     exp_ += amount;
-    if (exp_ >= 100) {
-        level_ += exp_ / 100;
-        exp_ %= 100;
+    int levelsGained = 0;
+    while (exp_ >= 100) {
+        exp_ -= 100;
+        ++level_;
+        ++levelsGained;
+
+        BaseStats_.maxHp += 10;
+        BaseStats_.attack += 2;
+        BaseStats_.defense += 2;
+        BaseStats_.speed += 1;
+
+        heal(10);
     }
+
+    return levelsGained;
 }
 
 // abilities methods
@@ -33,7 +44,7 @@ bool Hero::addAbility(std::unique_ptr<Ability> ability) {
 }
 
 bool Hero::replaceAbility(size_t index, std::unique_ptr<Ability> ability) {
-    if (!ability || index >= abilities_.size()) return false;
+    if (!ability || index >= abilities_.size() || index == 0) return false;
     abilities_[index] = std::move(ability);
     return true;
 }

@@ -9,7 +9,9 @@
 #include "items/Abilities.hpp"
 #include "items/AbilityScroll.hpp"
 #include "items/Consumables.hpp"
+#include "items/ILootFactory.hpp"
 #include "items/Inventory.hpp"
+#include "items/RandomLootFactory.hpp"
 #include "items/Relics.hpp"
 
 // ==========================================
@@ -418,4 +420,57 @@ TEST(InventoryTest, ReplaceConsumableReplacesValidSlotAndRejectsInvalid) {
 
     EXPECT_TRUE(hero.replaceConsumable(0, std::make_unique<Ether>()));
     EXPECT_EQ(hero.getConsumable(0)->getName(), "Ether");
+}
+
+// ==========================================
+// 5. RandomLootFactory (ILootFactory) Tests
+// ==========================================
+
+TEST(LootFactoryTest, DeterministicSeedProducesReproducibleSequence) {
+    std::unique_ptr<ILootFactory> factoryA = std::make_unique<RandomLootFactory>(42);
+    std::unique_ptr<ILootFactory> factoryB = std::make_unique<RandomLootFactory>(42);
+
+    for (int i = 0; i < 10; ++i) {
+        EXPECT_EQ(factoryA->createRandomScroll()->getName(), factoryB->createRandomScroll()->getName());
+        EXPECT_EQ(factoryA->createRandomRelic()->getName(), factoryB->createRandomRelic()->getName());
+        EXPECT_EQ(factoryA->createRandomConsumable()->getName(), factoryB->createRandomConsumable()->getName());
+    }
+}
+
+TEST(LootFactoryTest, CreatesValidItemsOfExpectedTypesAndBossGuaranteedRelic) {
+    std::unique_ptr<ILootFactory> factory = std::make_unique<RandomLootFactory>(12345);
+
+    bool sawNullDrop = false;
+    bool sawConsumableDrop = false;
+
+    for (int i = 0; i < 40; ++i) {
+        auto scroll = factory->createRandomScroll();
+        ASSERT_NE(scroll, nullptr);
+        EXPECT_EQ(scroll->getType(), ItemType::AbilityScroll);
+
+        auto relic = factory->createRandomRelic();
+        ASSERT_NE(relic, nullptr);
+        EXPECT_EQ(relic->getType(), ItemType::Relic);
+
+        auto consumable = factory->createRandomConsumable();
+        ASSERT_NE(consumable, nullptr);
+        EXPECT_EQ(consumable->getType(), ItemType::Consumable);
+
+        // Boss drop (dropsRelic = true) always returns a Relic
+        auto bossDrop = factory->createEnemyDrop(true);
+        ASSERT_NE(bossDrop, nullptr);
+        EXPECT_EQ(bossDrop->getType(), ItemType::Relic);
+
+        // Regular enemy drop returns either nullptr or a Consumable
+        auto enemyDrop = factory->createEnemyDrop(false);
+        if (enemyDrop == nullptr) {
+            sawNullDrop = true;
+        } else {
+            sawConsumableDrop = true;
+            EXPECT_EQ(enemyDrop->getType(), ItemType::Consumable);
+        }
+    }
+
+    EXPECT_TRUE(sawNullDrop);
+    EXPECT_TRUE(sawConsumableDrop);
 }
