@@ -33,6 +33,23 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
             window.draw(tileShape);
         }
     }
+
+    // enemy sight draw
+    for (const auto& enemy : room.getEnemies()) {
+        if (!enemy->isAlive()) continue;
+
+        for (const auto& tile : enemy->getSightTiles()) {
+            if (!room.canMoveTo(tile.x, tile.y)) break;
+
+            sf::RectangleShape sightTile(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
+            sightTile.setOutlineThickness(2.0);
+            sightTile.setOutlineColor(sf::Color::Black);
+            sightTile.setPosition(tile.x * tileSize, tile.y * tileSize);
+            sightTile.setFillColor(sf::Color(255, 70, 70, 75));
+
+            window.draw(sightTile);
+        }
+    }
     // sf::CircleShape heroShape(tileSize / 2);
     // heroShape.setPosition(heroX * tileSize, heroY * tileSize);
     // heroShape.setFillColor(sf::Color(255, 255, 0)); // Dark green for the hero
