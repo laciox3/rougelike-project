@@ -43,6 +43,7 @@ add_executable(rougelike main.cpp
     src/items/Relic.cpp
     src/items/AbilityScroll.cpp
     src/items/RandomLootFactory.cpp
+    src/core/AssetManager.cpp
 )
 
 target_include_directories(rougelike PRIVATE include)
@@ -85,4 +86,4 @@ target_link_libraries(rougelike_tests PRIVATE
 include(GoogleTest)
 gtest_discover_tests(rougelike_tests)
 
-file(COPY assets DESTINATION ${CMAKE_BINARY_DIR})
+add_custom_command(TARGET rougelike POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets $<TARGET_FILE_DIR:rougelike>/assets)

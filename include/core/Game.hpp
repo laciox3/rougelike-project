@@ -9,6 +9,7 @@
 #include "items/ILootFactory.hpp"
 #include "ui/ItemSwapRenderer.hpp"
 #include "ui/HudRenderer.hpp"
+#include "core/AssetManager.hpp"
 
 #include <memory>
 #include <queue>
@@ -29,6 +30,10 @@ private:
     sf::View view_;
     GameState gameState_ = GameState::Exploration;
     std::unique_ptr<CombatSystem> activeBattle_;
+
+    // assets
+    AssetManager assets_;
+    void loadAssets();
 
     DungeonFloor floor_;
     RoomRenderer roomRenderer_;
@@ -58,6 +63,7 @@ private:
     void offerItem(std::unique_ptr<Item> item);
     void processNextItem();
 
+    // hud
     std::string statusMessage_;
     HudRenderer hudRenderer_;
 

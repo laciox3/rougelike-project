@@ -15,9 +15,10 @@ Game::Game(std::unique_ptr<ILootFactory> lootFactory)
     : window_(sf::VideoMode(static_cast<unsigned int>(BASE_WIDTH), static_cast<unsigned int>(BASE_HEIGHT)),
               "Rougelike", sf::Style::Titlebar | sf::Style::Close),
       view_(sf::FloatRect(0.f, 0.f, BASE_WIDTH, BASE_HEIGHT)),
-      lootFactory_(std::move(lootFactory)) {
+      lootFactory_(std::move(lootFactory)), roomRenderer_(assets_) {
     window_.setFramerateLimit(60);
     window_.setView(view_);
+    loadAssets();
     resetGame(); // new game
 }
 
@@ -407,4 +408,14 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
         default:
             break;
     }
+}
+
+// assets
+void Game::loadAssets() {
+    assets_.loadTexture("floor", "assets/textures/floor.png");
+    assets_.loadTexture("wall", "assets/textures/wall.png");
+    assets_.loadTexture("door", "assets/textures/door.png");
+    assets_.loadTexture("hero", "assets/textures/hero.png");
+    assets_.loadTexture("chest_open", "assets/textures/chest_open.png");
+    assets_.loadTexture("chest_closed", "assets/textures/chest_closed.png");
 }

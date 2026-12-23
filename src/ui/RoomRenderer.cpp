@@ -1,6 +1,8 @@
 #include "ui/RoomRenderer.hpp"
 #include "ui/ColorPalette.hpp"
 
+RoomRenderer::RoomRenderer(const AssetManager& assets) : assets_(assets) {}
+
 sf::Vector2f RoomRenderer::getTileScreenPosition(const sf::RenderWindow& window, const Room& room, Position pos) {
     const sf::Vector2f viewSize = window.getView().getSize();
     const float roomPixelW = room.getWidth() * TILE_SIZE;
@@ -17,33 +19,47 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
     const float offsetY = origin.y;
 
     // room drawing
-
     for (int y = 0; y < room.getHeight(); ++y) {
         for (int x = 0; x < room.getWidth(); ++x) {
-            sf::RectangleShape tileShape(sf::Vector2f(tileSize, tileSize));
-            tileShape.setOutlineThickness(-1.f);
-            tileShape.setOutlineColor(Palette::TileOutline);
-            tileShape.setPosition(offsetX + x * tileSize, offsetY + y * tileSize);
-
+            const float tx = offsetX + x * tileSize;
+            const float ty = offsetY + y * tileSize;
             const Tile& tile = room.getTile(x, y);
+
+            std::string textureId;
+            sf::Color fallbackColor = Palette::Floor;
             switch (tile.getType()) {
                 case TileType::Floor:
-                    tileShape.setFillColor(Palette::Floor);
+                    textureId = "floor";
+                    fallbackColor = Palette::Floor;
                     break;
                 case TileType::Wall:
-                    tileShape.setFillColor(Palette::Wall);
+                    textureId = "wall";
+                    fallbackColor = Palette::Wall;
                     break;
                 case TileType::DangerZone:
-                    tileShape.setFillColor(Palette::DangerZone);
+                    textureId = "danger_zone";
+                    fallbackColor = Palette::DangerZone;
                     break;
                 case TileType::SpikeTrap:
-                    tileShape.setFillColor(Palette::SpikeTrap);
+                    textureId = "spike_trap";
+                    fallbackColor = Palette::SpikeTrap;
                     break;
                 case TileType::Door:
-                    tileShape.setFillColor(Palette::Door);
+                    textureId = "door";
+                    fallbackColor = Palette::Door;
                     break;
             }
-            window.draw(tileShape);
+
+            if (assets_.hasTexture(textureId)) {
+                drawSprite(window, textureId, tx, ty);
+            } else {
+                sf::RectangleShape tileShape(sf::Vector2f(tileSize, tileSize));
+                tileShape.setOutlineThickness(-1.f);
+                tileShape.setOutlineColor(Palette::TileOutline);
+                tileShape.setPosition(tx, ty);
+                tileShape.setFillColor(fallbackColor);
+                window.draw(tileShape);
+            }
         }
     }
 
@@ -61,72 +77,92 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
             window.draw(sightTile);
         }
     }
-    // sf::CircleShape heroShape(tileSize / 2);
-    // heroShape.setPosition(heroX * tileSize, heroY * tileSize);
-    // heroShape.setFillColor(sf::Color(255, 255, 0)); // Dark green for the hero
-    // window.draw(heroShape);
 
     // hero drawing
-
-    // Delete it later >:(
-    // vibecoded by gemini
     Position pos = hero.getPosition();
     float px = offsetX + pos.x * tileSize;
     float py = offsetY + pos.y * tileSize;
-    sf::Color yellowColor(255, 220, 30);
 
-    sf::CircleShape heroShape((tileSize - 2.f) / 2.f);
-    heroShape.setPosition(px, py);
-    heroShape.setFillColor(yellowColor);
-    heroShape.setOutlineThickness(-2.5f);
-    heroShape.setOutlineColor(sf::Color::Black);
-    window.draw(heroShape);
+    if (assets_.hasTexture("hero")) {
+        drawSprite(window, "hero", px, py);
+    } else {
+        // Delete it later >:(
+        // vibecoded by gemini
+        sf::Color yellowColor(255, 220, 30);
 
-    sf::CircleShape smile(tileSize * 0.24f);
-    smile.setPosition(px + tileSize * 0.24f, py + tileSize * 0.34f);
-    smile.setFillColor(sf::Color::Black);
-    window.draw(smile);
+        sf::CircleShape heroShape((tileSize - 2.f) / 2.f);
+        heroShape.setPosition(px, py);
+        heroShape.setFillColor(yellowColor);
+        heroShape.setOutlineThickness(-2.5f);
+        heroShape.setOutlineColor(sf::Color::Black);
+        window.draw(heroShape);
 
-    sf::CircleShape smileCover(tileSize * 0.24f);
-    smileCover.setPosition(px + tileSize * 0.24f, py + tileSize * 0.26f);
-    smileCover.setFillColor(yellowColor);
-    window.draw(smileCover);
+        sf::CircleShape smile(tileSize * 0.24f);
+        smile.setPosition(px + tileSize * 0.24f, py + tileSize * 0.34f);
+        smile.setFillColor(sf::Color::Black);
+        window.draw(smile);
 
-    sf::CircleShape eye(tileSize * 0.065f);
-    eye.setFillColor(sf::Color::Black);
+        sf::CircleShape smileCover(tileSize * 0.24f);
+        smileCover.setPosition(px + tileSize * 0.24f, py + tileSize * 0.26f);
+        smileCover.setFillColor(yellowColor);
+        window.draw(smileCover);
 
-    eye.setPosition(px + tileSize * 0.27f, py + tileSize * 0.26f); // Lewe oko
-    window.draw(eye);
+        sf::CircleShape eye(tileSize * 0.065f);
+        eye.setFillColor(sf::Color::Black);
 
-    eye.setPosition(px + tileSize * 0.56f, py + tileSize * 0.26f); // Prawe oko
-    window.draw(eye);
+        eye.setPosition(px + tileSize * 0.27f, py + tileSize * 0.26f); // Lewe oko
+        window.draw(eye);
+
+        eye.setPosition(px + tileSize * 0.56f, py + tileSize * 0.26f); // Prawe oko
+        window.draw(eye);
+    }
 
     // enemy drawing
-
     for (const auto& enemy : room.getEnemies()) {
         if (!enemy->isAlive()) continue;
 
         Position enemyPos = enemy->getPosition();
+        float ex = offsetX + enemyPos.x * tileSize;
+        float ey = offsetY + enemyPos.y * tileSize;
 
-        sf::CircleShape enemyShape((tileSize - 2.f) / 2.f);
-        enemyShape.setPosition(offsetX + enemyPos.x * tileSize + 1.f, offsetY + enemyPos.y * tileSize + 1.f);
-        enemyShape.setFillColor(Palette::Enemy);
-        enemyShape.setOutlineThickness(-2.f);
-        enemyShape.setOutlineColor(Palette::TileOutline);
-        window.draw(enemyShape);
+        // TODO: replace "enemy" with enemy->getTextureId() once added to Enemy
+        if (assets_.hasTexture("enemy")) {
+            drawSprite(window, "enemy", ex, ey);
+        } else {
+            sf::CircleShape enemyShape((tileSize - 2.f) / 2.f);
+            enemyShape.setPosition(ex + 1.f, ey + 1.f);
+            enemyShape.setFillColor(Palette::Enemy);
+            enemyShape.setOutlineThickness(-2.f);
+            enemyShape.setOutlineColor(Palette::TileOutline);
+            window.draw(enemyShape);
+        }
     }
 
+    // chest drawing
     for (const auto& chest : room.getChests()) {
-        sf::RectangleShape chestShape(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
-        chestShape.setPosition(offsetX + chest.getPosition().x * tileSize + 1.f, offsetY + chest.getPosition().y * tileSize + 1.f);
+        float cx = offsetX + chest.getPosition().x * tileSize;
+        float cy = offsetY + chest.getPosition().y * tileSize;
+        const std::string textureId = chest.isOpened() ? "chest_open" : "chest_closed";
 
-        if (!chest.isOpened())
-            chestShape.setFillColor(Palette::ChestClosed);
-        else
-            chestShape.setFillColor(Palette::ChestOpened);
-
-        chestShape.setOutlineThickness(-2.f);
-        chestShape.setOutlineColor(Palette::TileOutline);
-        window.draw(chestShape);
+        if (assets_.hasTexture(textureId)) {
+            drawSprite(window, textureId, cx, cy);
+        } else {
+            sf::RectangleShape chestShape(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
+            chestShape.setPosition(cx + 1.f, cy + 1.f);
+            chestShape.setFillColor(chest.isOpened() ? Palette::ChestOpened : Palette::ChestClosed);
+            chestShape.setOutlineThickness(-2.f);
+            chestShape.setOutlineColor(Palette::TileOutline);
+            window.draw(chestShape);
+        }
     }
+}
+
+// final sprite draw method
+void RoomRenderer::drawSprite(sf::RenderWindow& window, const std::string& textureId, float x, float y) const {
+    const sf::Texture& tex = assets_.getTexture(textureId);
+    sf::Sprite sprite(tex);
+    sprite.setScale(TILE_SIZE / static_cast<float>(tex.getSize().x),
+                    TILE_SIZE / static_cast<float>(tex.getSize().y));
+    sprite.setPosition(x, y);
+    window.draw(sprite);
 }
