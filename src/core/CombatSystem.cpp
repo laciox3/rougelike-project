@@ -67,12 +67,12 @@ void CombatSystem::useConsumable(size_t itemIndex) {
     Consumable* item = hero_.getConsumable(itemIndex);
 
     if (item == nullptr) {
-        battleLog_ = "No item here";
+        battleLog_ = "No item here...";
         return;
     }
 
     if (!item->canUse(hero_)) {
-        battleLog_ = "You cant use it now";
+        battleLog_ = "You cant use it now...";
         return;
     }
 

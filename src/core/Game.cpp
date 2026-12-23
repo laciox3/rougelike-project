@@ -43,17 +43,17 @@ void Game::resetGame() {
     }
 
     // TEMP ITEMS ADD FOR TESTING PURPOSES (REMOVE LATER!!!)
-    // hero_->addAbility(std::make_unique<Slash>());
-    // hero_->addAbility(std::make_unique<Drain>());
-    // hero_->addAbility(std::make_unique<Heal>());
+    hero_->addAbility(std::make_unique<Slash>());
+    hero_->addAbility(std::make_unique<Drain>());
+    hero_->addAbility(std::make_unique<Heal>());
 
-    // hero_->addRelic(std::make_unique<RubyHeart>());
-    // hero_->addRelic(std::make_unique<SwiftBoots>());
-    // hero_->addRelic(std::make_unique<BerserkerFang>());
-    // hero_->addRelic(std::make_unique<IronRing>());
+    hero_->addRelic(std::make_unique<RubyHeart>());
+    hero_->addRelic(std::make_unique<SwiftBoots>());
+    hero_->addRelic(std::make_unique<BerserkerFang>());
+    hero_->addRelic(std::make_unique<IronRing>());
 
-    // hero_->addConsumable(std::make_unique<HealthPotion>());
-    // hero_->addConsumable(std::make_unique<Ether>());
+    hero_->addConsumable(std::make_unique<HealthPotion>());
+    hero_->addConsumable(std::make_unique<Ether>());
 
     // random ability on reset
 

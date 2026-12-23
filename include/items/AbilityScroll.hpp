@@ -11,7 +11,7 @@ private:
 
 public:
     AbilityScroll(std::unique_ptr<Ability> ability)
-        : Item(ability ? "Scroll: " + ability->getName() : "Empty Scroll",
+        : Item(ability ? ability->getName() : "Empty Scroll",
                ability ? ability->getDescription() : "No ability"),
           ability_(std::move(ability)) {}
 
