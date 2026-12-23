@@ -22,7 +22,11 @@ enum class GameState {
 
 class Game {
 private:
+    static constexpr float BASE_WIDTH = 1024.f;
+    static constexpr float BASE_HEIGHT = 768.f;
+
     sf::RenderWindow window_;
+    sf::View view_;
     GameState gameState_ = GameState::Exploration;
     std::unique_ptr<CombatSystem> activeBattle_;
 
@@ -40,6 +44,7 @@ private:
     void processEvents();
     void update();
     void render();
+    void updateView(unsigned int width, unsigned int height);
 
     void resetGame();
 

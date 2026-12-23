@@ -1,10 +1,12 @@
 #include "ui/RoomRenderer.hpp"
+#include "ui/ColorPalette.hpp"
 
 sf::Vector2f RoomRenderer::getTileScreenPosition(const sf::RenderWindow& window, const Room& room, Position pos) {
+    const sf::Vector2f viewSize = window.getView().getSize();
     const float roomPixelW = room.getWidth() * TILE_SIZE;
     const float roomPixelH = room.getHeight() * TILE_SIZE;
-    const float offsetX = (static_cast<float>(window.getSize().x) - roomPixelW) / 2.f;
-    const float offsetY = TOP_BAR_HEIGHT + ((static_cast<float>(window.getSize().y) - TOP_BAR_HEIGHT) - roomPixelH) / 2.f;
+    const float offsetX = (viewSize.x - roomPixelW) / 2.f;
+    const float offsetY = TOP_BAR_HEIGHT + ((viewSize.y - TOP_BAR_HEIGHT) - roomPixelH) / 2.f;
     return {offsetX + pos.x * TILE_SIZE, offsetY + pos.y * TILE_SIZE};
 }
 
@@ -18,27 +20,27 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
 
     for (int y = 0; y < room.getHeight(); ++y) {
         for (int x = 0; x < room.getWidth(); ++x) {
-            sf::RectangleShape tileShape(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
-            tileShape.setOutlineThickness(2.0);
-            tileShape.setOutlineColor(sf::Color::Black);
+            sf::RectangleShape tileShape(sf::Vector2f(tileSize, tileSize));
+            tileShape.setOutlineThickness(-1.f);
+            tileShape.setOutlineColor(Palette::TileOutline);
             tileShape.setPosition(offsetX + x * tileSize, offsetY + y * tileSize);
 
             const Tile& tile = room.getTile(x, y);
             switch (tile.getType()) {
                 case TileType::Floor:
-                    tileShape.setFillColor(sf::Color(70, 75, 85)); // Dark gray for floor
+                    tileShape.setFillColor(Palette::Floor);
                     break;
                 case TileType::Wall:
-                    tileShape.setFillColor(sf::Color(40, 44, 52)); // Darker gray for walls
+                    tileShape.setFillColor(Palette::Wall);
                     break;
                 case TileType::DangerZone:
-                    tileShape.setFillColor(sf::Color(150, 55, 55)); // Red for danger zones
+                    tileShape.setFillColor(Palette::DangerZone);
                     break;
                 case TileType::SpikeTrap:
-                    tileShape.setFillColor(sf::Color(115, 75, 130)); // Purple for spike traps
+                    tileShape.setFillColor(Palette::SpikeTrap);
                     break;
                 case TileType::Door:
-                    tileShape.setFillColor(sf::Color(101, 67, 33)); // Brown for doors
+                    tileShape.setFillColor(Palette::Door);
                     break;
             }
             window.draw(tileShape);
@@ -53,10 +55,8 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
             if (!room.canMoveTo(tile.x, tile.y)) break;
 
             sf::RectangleShape sightTile(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
-            sightTile.setOutlineThickness(2.0);
-            sightTile.setOutlineColor(sf::Color::Black);
-            sightTile.setPosition(offsetX + tile.x * tileSize, offsetY + tile.y * tileSize);
-            sightTile.setFillColor(sf::Color(255, 70, 70, 75));
+            sightTile.setPosition(offsetX + tile.x * tileSize + 1.f, offsetY + tile.y * tileSize + 1.f);
+            sightTile.setFillColor(Palette::EnemySight);
 
             window.draw(sightTile);
         }
@@ -109,24 +109,24 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
         Position enemyPos = enemy->getPosition();
 
         sf::CircleShape enemyShape((tileSize - 2.f) / 2.f);
-        enemyShape.setPosition(offsetX + enemyPos.x * tileSize, offsetY + enemyPos.y * tileSize);
-        enemyShape.setFillColor(sf::Color(255, 100, 100)); // Red
+        enemyShape.setPosition(offsetX + enemyPos.x * tileSize + 1.f, offsetY + enemyPos.y * tileSize + 1.f);
+        enemyShape.setFillColor(Palette::Enemy);
         enemyShape.setOutlineThickness(-2.f);
-        enemyShape.setOutlineColor(sf::Color::Black);
+        enemyShape.setOutlineColor(Palette::TileOutline);
         window.draw(enemyShape);
     }
 
     for (const auto& chest : room.getChests()) {
         sf::RectangleShape chestShape(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
-        chestShape.setPosition(offsetX + chest.getPosition().x * tileSize, offsetY + chest.getPosition().y * tileSize);
+        chestShape.setPosition(offsetX + chest.getPosition().x * tileSize + 1.f, offsetY + chest.getPosition().y * tileSize + 1.f);
 
         if (!chest.isOpened())
-            chestShape.setFillColor(sf::Color(220, 175, 45)); // gold if not opened
+            chestShape.setFillColor(Palette::ChestClosed);
         else
-            chestShape.setFillColor(sf::Color(90, 75, 60)); // grey if opened
+            chestShape.setFillColor(Palette::ChestOpened);
 
         chestShape.setOutlineThickness(-2.f);
-        chestShape.setOutlineColor(sf::Color::Black);
+        chestShape.setOutlineColor(Palette::TileOutline);
         window.draw(chestShape);
     }
 }

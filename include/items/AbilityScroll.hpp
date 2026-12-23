@@ -18,6 +18,8 @@ public:
     ItemType getType() const override {
         return ItemType::AbilityScroll;
     }
+
+    const Ability* getAbility() const { return ability_.get(); }
     CollectResult tryCollect(Hero& hero) override;
     bool replaceSlot(Hero& hero, size_t index) override;
 };
