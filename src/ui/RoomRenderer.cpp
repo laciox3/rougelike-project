@@ -1,7 +1,18 @@
 #include "ui/RoomRenderer.hpp"
 
+sf::Vector2f RoomRenderer::getTileScreenPosition(const sf::RenderWindow& window, const Room& room, Position pos) {
+    const float roomPixelW = room.getWidth() * TILE_SIZE;
+    const float roomPixelH = room.getHeight() * TILE_SIZE;
+    const float offsetX = (static_cast<float>(window.getSize().x) - roomPixelW) / 2.f;
+    const float offsetY = TOP_BAR_HEIGHT + ((static_cast<float>(window.getSize().y) - TOP_BAR_HEIGHT) - roomPixelH) / 2.f;
+    return {offsetX + pos.x * TILE_SIZE, offsetY + pos.y * TILE_SIZE};
+}
+
 void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero& hero) {
-    const float tileSize = 56.f; // Size of each tile in pixels
+    const float tileSize = TILE_SIZE; // Size of each tile in pixels
+    const sf::Vector2f origin = getTileScreenPosition(window, room, Position{0, 0});
+    const float offsetX = origin.x;
+    const float offsetY = origin.y;
 
     // room drawing
 
@@ -10,7 +21,7 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
             sf::RectangleShape tileShape(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
             tileShape.setOutlineThickness(2.0);
             tileShape.setOutlineColor(sf::Color::Black);
-            tileShape.setPosition(x * tileSize, y * tileSize);
+            tileShape.setPosition(offsetX + x * tileSize, offsetY + y * tileSize);
 
             const Tile& tile = room.getTile(x, y);
             switch (tile.getType()) {
@@ -44,7 +55,7 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
             sf::RectangleShape sightTile(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
             sightTile.setOutlineThickness(2.0);
             sightTile.setOutlineColor(sf::Color::Black);
-            sightTile.setPosition(tile.x * tileSize, tile.y * tileSize);
+            sightTile.setPosition(offsetX + tile.x * tileSize, offsetY + tile.y * tileSize);
             sightTile.setFillColor(sf::Color(255, 70, 70, 75));
 
             window.draw(sightTile);
@@ -60,8 +71,8 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
     // Delete it later >:(
     // vibecoded by gemini
     Position pos = hero.getPosition();
-    float px = pos.x * tileSize;
-    float py = pos.y * tileSize;
+    float px = offsetX + pos.x * tileSize;
+    float py = offsetY + pos.y * tileSize;
     sf::Color yellowColor(255, 220, 30);
 
     sf::CircleShape heroShape((tileSize - 2.f) / 2.f);
@@ -97,8 +108,8 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
 
         Position enemyPos = enemy->getPosition();
 
-        sf::CircleShape enemyShape(tileSize / 2);
-        enemyShape.setPosition(enemyPos.x * tileSize, enemyPos.y * tileSize);
+        sf::CircleShape enemyShape((tileSize - 2.f) / 2.f);
+        enemyShape.setPosition(offsetX + enemyPos.x * tileSize, offsetY + enemyPos.y * tileSize);
         enemyShape.setFillColor(sf::Color(255, 100, 100)); // Red
         enemyShape.setOutlineThickness(-2.f);
         enemyShape.setOutlineColor(sf::Color::Black);
@@ -107,7 +118,7 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
 
     for (const auto& chest : room.getChests()) {
         sf::RectangleShape chestShape(sf::Vector2f(tileSize - 2.f, tileSize - 2.f));
-        chestShape.setPosition(chest.getPosition().x * tileSize, chest.getPosition().y * tileSize);
+        chestShape.setPosition(offsetX + chest.getPosition().x * tileSize, offsetY + chest.getPosition().y * tileSize);
 
         if (!chest.isOpened())
             chestShape.setFillColor(sf::Color(220, 175, 45)); // gold if not opened

@@ -49,6 +49,8 @@ void Game::resetGame() {
     // hero_->addConsumable(std::make_unique<Ether>());
 
     // random ability on reset
+
+    statusMessage_.clear();
     offerItem(lootFactory_->createRandomScroll());
 
     // geenrate one chest with poligon slayer
@@ -56,6 +58,13 @@ void Game::resetGame() {
 }
 
 void Game::handleExplorationInput(sf::Keyboard::Key key) {
+    if (!statusMessage_.empty()) {
+        if (key == sf::Keyboard::Enter) {
+            statusMessage_.clear();
+        }
+        return;
+    }
+
     Position pos = hero_->getPosition();
     int nextX = pos.x;
     int nextY = pos.y;
@@ -256,15 +265,21 @@ void Game::processEvents() {
     }
 }
 
-void Game::update() {}
+void Game::update() {
+}
 
 void Game::render() {
     window_.clear(sf::Color(30, 39, 40));
 
     switch (gameState_) {
-        case GameState::Exploration:
+        case GameState::Exploration: {
             roomRenderer_.render(window_, floor_.getCurrentRoom(), *hero_);
+            sf::Vector2f heroTilePos = RoomRenderer::getTileScreenPosition(window_, floor_.getCurrentRoom(), hero_->getPosition());
+            sf::Vector2f popupAnchor(heroTilePos.x + RoomRenderer::TILE_SIZE / 2.f,
+                                     heroTilePos.y + RoomRenderer::TILE_SIZE);
+            hudRenderer_.render(window_, *hero_, statusMessage_, popupAnchor);
             break;
+        }
         case GameState::Combat:
             if (activeBattle_) {
                 combatRenderer_.render(window_, *activeBattle_);
@@ -299,11 +314,16 @@ void Game::processNextItem() {
         itemQueue_.pop();
 
         CollectResult result = item->tryCollect(*hero_);
+
         if (result != CollectResult::Collected && result != CollectResult::Failed) {
             pendingItem_ = std::move(item);
             pendingSwapType_ = result;
             gameState_ = GameState::ItemSwap;
             return;
+        }
+
+        if (result == CollectResult::Collected) {
+            statusMessage_ += "Obtained: " + item->getName() + "!\n";
         }
     }
 
@@ -316,6 +336,7 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
     switch (key) {
         case sf::Keyboard::Num1:
             if (pendingItem_->replaceSlot(*hero_, 0)) {
+                statusMessage_ += "Equipped: " + pendingItem_->getName() + "!\n";
                 pendingItem_.reset();
                 processNextItem();
             }
@@ -323,6 +344,7 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
 
         case sf::Keyboard::Num2:
             if (pendingItem_->replaceSlot(*hero_, 1)) {
+                statusMessage_ += "Equipped: " + pendingItem_->getName() + "!\n";
                 pendingItem_.reset();
                 processNextItem();
             }
@@ -330,6 +352,7 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
 
         case sf::Keyboard::Num3:
             if (pendingItem_->replaceSlot(*hero_, 2)) {
+                statusMessage_ += "Equipped: " + pendingItem_->getName() + "!\n";
                 pendingItem_.reset();
                 processNextItem();
             }
@@ -337,6 +360,7 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
 
         case sf::Keyboard::Num4:
             if (pendingItem_->replaceSlot(*hero_, 3)) {
+                statusMessage_ += "Equipped: " + pendingItem_->getName() + "!\n";
                 pendingItem_.reset();
                 processNextItem();
             }

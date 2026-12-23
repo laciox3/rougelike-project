@@ -8,6 +8,7 @@
 #include "ui/CombatRenderer.hpp"
 #include "items/ILootFactory.hpp"
 #include "ui/ItemSwapRenderer.hpp"
+#include "ui/HudRenderer.hpp"
 
 #include <memory>
 #include <queue>
@@ -51,6 +52,9 @@ private:
 
     void offerItem(std::unique_ptr<Item> item);
     void processNextItem();
+
+    std::string statusMessage_;
+    HudRenderer hudRenderer_;
 
 public:
     explicit Game(std::unique_ptr<ILootFactory> lootFactory);
