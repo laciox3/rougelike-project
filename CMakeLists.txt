@@ -32,7 +32,6 @@ add_executable(rougelike main.cpp
     src/entities/Character.cpp
     src/entities/Hero.cpp
     src/entities/Enemy.cpp
-    src/entities/Enemies.cpp
     src/core/CombatSystem.cpp
     src/ui/CombatRenderer.cpp
     src/ui/ItemSwapRenderer.cpp
@@ -66,7 +65,6 @@ add_executable(rougelike_tests
     src/entities/Character.cpp
     src/entities/Hero.cpp
     src/entities/Enemy.cpp
-    src/entities/Enemies.cpp
     src/core/CombatSystem.cpp
     src/items/Consumables.cpp
     src/items/Inventory.cpp

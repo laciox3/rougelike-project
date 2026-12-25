@@ -2,12 +2,17 @@
 
 #include "combat/IAttackPattern.hpp"
 
+#include <random>
+
 class RainPattern : public IAttackPattern {
 private:
     float spawnTimer_ = 0.f;
-    int step_ = 0;
+    std::mt19937 rng_;
 
 public:
+    RainPattern() : rng_(std::random_device{}()) {}
+    explicit RainPattern(unsigned int seed) : rng_(seed) {}
+
     void reset() override;
     void update(float dt, DodgeArena& arena) override;
 };
@@ -25,9 +30,12 @@ public:
 class AimedBurstPattern : public IAttackPattern {
 private:
     float spawnTimer_ = 0.f;
-    int shotIndex_ = 0;
+    std::mt19937 rng_;
 
 public:
+    AimedBurstPattern() : rng_(std::random_device{}()) {}
+    explicit AimedBurstPattern(unsigned int seed) : rng_(seed) {}
+
     void reset() override;
     void update(float dt, DodgeArena& arena) override;
 };

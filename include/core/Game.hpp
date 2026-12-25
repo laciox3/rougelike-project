@@ -47,7 +47,7 @@ private:
     void handleItemSwapInput(sf::Keyboard::Key key);
 
     void processEvents();
-    void update();
+    void update(float dt);
     void render();
     void updateView(unsigned int width, unsigned int height);
 
@@ -66,6 +66,15 @@ private:
     // hud
     std::string statusMessage_;
     HudRenderer hudRenderer_;
+
+    // clock & held movement keys for real-time dodge phase
+    sf::Clock frameClock_;
+    bool heldW_ = false;
+    bool heldA_ = false;
+    bool heldS_ = false;
+    bool heldD_ = false;
+    void updateHeldKeys(sf::Keyboard::Key key, bool pressed);
+    void clearHeldKeys();
 
 public:
     explicit Game(std::unique_ptr<ILootFactory> lootFactory);

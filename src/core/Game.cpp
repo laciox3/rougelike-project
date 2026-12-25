@@ -24,7 +24,10 @@ Game::Game(std::unique_ptr<ILootFactory> lootFactory)
 void Game::run() {
     while (window_.isOpen()) {
         processEvents();
-        update();
+
+        float dt = std::min(frameClock_.restart().asSeconds(), 0.05f);
+        update(dt);
+
         render();
     }
 }
@@ -54,6 +57,7 @@ void Game::resetGame() {
     */
 
     statusMessage_.clear();
+    clearHeldKeys();
 
     // geenrate one chest with poligon slayer
     floor_.getCurrentRoom().addChest(Position{2, 6}, std::make_unique<PoligonSlayer>());
@@ -154,6 +158,8 @@ void Game::handleCombatInput(sf::Keyboard::Key key) {
         return;
     }
 
+    if (activeBattle_->getPhase() != CombatPhase::PlayerTurn) return;
+
     switch (activeBattle_->getMenuState()) {
         case CombatMenuState::Main:
             switch (key) {
@@ -227,7 +233,17 @@ void Game::processEvents() {
             updateView(event.size.width, event.size.height);
         }
 
+        else if (event.type == sf::Event::LostFocus) {
+            clearHeldKeys();
+        }
+
+        else if (event.type == sf::Event::KeyReleased) {
+            updateHeldKeys(event.key.code, false);
+        }
+
         else if (event.type == sf::Event::KeyPressed) {
+            updateHeldKeys(event.key.code, true);
+
             switch (gameState_) {
                 case GameState::Exploration:
                     handleExplorationInput(event.key.code);
@@ -269,7 +285,48 @@ void Game::updateView(unsigned int width, unsigned int height) {
     window_.setView(view_);
 }
 
-void Game::update() {
+void Game::updateHeldKeys(sf::Keyboard::Key key, bool pressed) {
+    switch (key) {
+        case sf::Keyboard::W:
+            heldW_ = pressed;
+            break;
+        case sf::Keyboard::A:
+            heldA_ = pressed;
+            break;
+        case sf::Keyboard::S:
+            heldS_ = pressed;
+            break;
+        case sf::Keyboard::D:
+            heldD_ = pressed;
+            break;
+        default:
+            break;
+    }
+}
+
+void Game::clearHeldKeys() {
+    heldW_ = false;
+    heldA_ = false;
+    heldS_ = false;
+    heldD_ = false;
+}
+
+void Game::update(float dt) {
+    if (gameState_ == GameState::Combat && activeBattle_) {
+        Vec2 move{0.f, 0.f};
+
+        if (heldW_) move.y -= 1.f;
+        if (heldA_) move.x -= 1.f;
+        if (heldS_) move.y += 1.f;
+        if (heldD_) move.x += 1.f;
+
+        activeBattle_->update(dt, move);
+
+        if (!activeBattle_->isActive() && !hero_->isAlive()) {
+            gameState_ = GameState::GameOver;
+            activeBattle_.reset();
+        }
+    }
 }
 
 void Game::render() {

@@ -24,12 +24,12 @@ private:
 
     std::vector<Projectile> projectiles_;
 
-    float remainingTime_ = 4.f;
+    float remainingTime_ = 10.f;
     float invulnerabilityTimer_ = 0.f;
     static constexpr float INVULNERABILITY_DURATION = 0.7f;
 
 public:
-    void startPhase(float duration = 4.0f); // center player, clear variables
+    void startPhase(float duration = 10.0f); // center player, clear variables
     bool isFinished() const;                // check if time is out
 
     void spawnProjectile(const Projectile& projectile); // add projectile to vector

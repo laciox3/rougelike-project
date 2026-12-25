@@ -6,56 +6,8 @@
 #include "entities/Enemies.hpp"
 
 // ==========================================
-// 1. Enemy Special Combat Actions & Sight
+// 1. Enemy Sight
 // ==========================================
-
-TEST(EnemyCombatTest, GoblinSpecialCombatActionDealsStandardAttackDamage) {
-    Hero hero("Hero");
-    Goblin goblin;
-
-    int hpBefore = hero.getHp();
-    int dealt = goblin.specialCombatAction(hero);
-
-    // Goblin atk = 12, Hero def = 25 -> 12 * (100 / 125) = 9
-    EXPECT_EQ(dealt, 9);
-    EXPECT_EQ(hero.getHp(), hpBefore - dealt);
-}
-
-TEST(EnemyCombatTest, SkeletonDealsBonusDamageBelowHalfHp) {
-    Hero unarmoredHero("Target", Stats{.maxHp = 200, .attack = 10, .defense = 0, .speed = 5});
-    Skeleton skeleton; // maxHp = 70, attack = 16
-
-    // Above 50% HP -> normal attack (16)
-    int normalDamage = skeleton.specialCombatAction(unarmoredHero);
-    EXPECT_EQ(normalDamage, 16);
-
-    // Drop Skeleton below 50% HP (70 / 2 = 35 -> set to < 35)
-    // Skeleton defense = 18 -> deal enough damage to bring HP below 35
-    skeleton.takeDamage(50);
-    ASSERT_LT(skeleton.getHp(), skeleton.getMaxHp() / 2);
-
-    // Below 50% HP -> 1.5x attack (16 * 1.5 = 24)
-    int enragedDamage = skeleton.specialCombatAction(unarmoredHero);
-    EXPECT_EQ(enragedDamage, 24);
-    EXPECT_GT(enragedDamage, normalDamage);
-}
-
-TEST(EnemyCombatTest, BossSpecialCombatActionDealsDamageAndHeals) {
-    Hero unarmoredHero("Target", Stats{.maxHp = 200, .attack = 10, .defense = 0, .speed = 5});
-    Boss boss; // maxHp = 100, attack = 22
-
-    // Wound boss first so healing can be observed
-    boss.takeDamage(40);
-    int bossHpBefore = boss.getHp();
-    ASSERT_LT(bossHpBefore, boss.getMaxHp());
-
-    int dealt = boss.specialCombatAction(unarmoredHero);
-    int expectedHeal = static_cast<int>(dealt * 0.3);
-
-    EXPECT_EQ(dealt, 22);
-    EXPECT_EQ(boss.getHp(), bossHpBefore + expectedHeal);
-}
-
 TEST(EnemyCombatTest, EnemyCanSeeHeroOnlyWithinSightRangeAndFacingDirection) {
     Goblin goblin(Direction::South); // sightRange = 3
     goblin.setPosition(5, 3);

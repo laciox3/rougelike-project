@@ -21,7 +21,7 @@ bool GreaterHealthPotion::canUse(const Hero& user) const {
 }
 
 std::string GreaterHealthPotion::use(Hero& user) {
-    int heal = user.heal(40);
+    int heal = user.heal(100);
     return user.getName() + " used " + name_ + " and restored " + std::to_string(heal) + " HP!";
 }
 
