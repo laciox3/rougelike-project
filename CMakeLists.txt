@@ -42,6 +42,7 @@ add_executable(rougelike main.cpp
     src/items/Relic.cpp
     src/items/RandomLootFactory.cpp
     src/core/AssetManager.cpp
+    src/combat/DodgeArena.cpp
 )
 
 target_include_directories(rougelike PRIVATE include)
@@ -70,6 +71,7 @@ add_executable(rougelike_tests
     src/items/Inventory.cpp
     src/items/Relic.cpp
     src/items/RandomLootFactory.cpp
+    src/combat/DodgeArena.cpp
 )
 
 target_include_directories(rougelike_tests PRIVATE include)
