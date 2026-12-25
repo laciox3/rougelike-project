@@ -2,6 +2,8 @@
 
 #include "entities/Character.hpp"
 
+#include <vector>
+
 class Hero; // forward decalaration
 
 class Enemy : public Character {
@@ -24,4 +26,6 @@ public:
 
     virtual int specialCombatAction(Hero& target) = 0;
     bool canSeeHero(Position heroPos) const;
+
+    std::vector<Position> getSightTiles() const;
 };

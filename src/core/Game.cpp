@@ -1,4 +1,5 @@
 #include "core/Game.hpp"
+#include "ui/ColorPalette.hpp"
 #include "ui/RoomRenderer.hpp"
 #include "core/CombatSystem.hpp"
 
@@ -9,8 +10,15 @@
 
 #include <iostream>
 
-Game::Game(std::unique_ptr<ILootFactory> lootFactory) : window_(sf::VideoMode(1024, 768), "Rougelike"), lootFactory_(std::move(lootFactory)) {
+Game::Game(std::unique_ptr<ILootFactory> lootFactory)
+    // 4:3 / cant resize / add reize option later
+    : window_(sf::VideoMode(static_cast<unsigned int>(BASE_WIDTH), static_cast<unsigned int>(BASE_HEIGHT)),
+              "Rougelike", sf::Style::Titlebar | sf::Style::Close),
+      view_(sf::FloatRect(0.f, 0.f, BASE_WIDTH, BASE_HEIGHT)),
+      lootFactory_(std::move(lootFactory)), roomRenderer_(assets_) {
     window_.setFramerateLimit(60);
+    window_.setView(view_);
+    loadAssets();
     resetGame(); // new game
 }
 
@@ -36,26 +44,34 @@ void Game::resetGame() {
     }
 
     // TEMP ITEMS ADD FOR TESTING PURPOSES (REMOVE LATER!!!)
-    // hero_->addAbility(std::make_unique<Slash>());
-    // hero_->addAbility(std::make_unique<Drain>());
-    // hero_->addAbility(std::make_unique<Heal>());
+    /*
+    hero_->addAbility(std::make_unique<Slash>());
+    hero_->addAbility(std::make_unique<Drain>());
+    hero_->addAbility(std::make_unique<Heal>());
 
-    // hero_->addRelic(std::make_unique<RubyHeart>());
-    // hero_->addRelic(std::make_unique<SwiftBoots>());
-    // hero_->addRelic(std::make_unique<BerserkerFang>());
-    // hero_->addRelic(std::make_unique<IronRing>());
+    hero_->addRelic(std::make_unique<RubyHeart>());
+    hero_->addRelic(std::make_unique<SwiftBoots>());
+    hero_->addRelic(std::make_unique<BerserkerFang>());
+    hero_->addRelic(std::make_unique<IronRing>());
 
-    // hero_->addConsumable(std::make_unique<HealthPotion>());
-    // hero_->addConsumable(std::make_unique<Ether>());
+    hero_->addConsumable(std::make_unique<HealthPotion>());
+    hero_->addConsumable(std::make_unique<Ether>());
+    */
 
-    // random ability on reset
-    offerItem(lootFactory_->createRandomScroll());
+    statusMessage_.clear();
 
     // geenrate one chest with poligon slayer
     floor_.getCurrentRoom().addChest(Position{2, 6}, std::make_unique<PoligonSlayer>());
 }
 
 void Game::handleExplorationInput(sf::Keyboard::Key key) {
+    if (!statusMessage_.empty()) {
+        if (key == sf::Keyboard::Enter) {
+            statusMessage_.clear();
+        }
+        return;
+    }
+
     Position pos = hero_->getPosition();
     int nextX = pos.x;
     int nextY = pos.y;
@@ -237,6 +253,10 @@ void Game::processEvents() {
             window_.close();
         }
 
+        else if (event.type == sf::Event::Resized) {
+            updateView(event.size.width, event.size.height);
+        }
+
         else if (event.type == sf::Event::KeyPressed) {
             switch (gameState_) {
                 case GameState::Exploration:
@@ -256,15 +276,44 @@ void Game::processEvents() {
     }
 }
 
-void Game::update() {}
+void Game::updateView(unsigned int width, unsigned int height) {
+    if (width == 0 || height == 0) return;
+
+    const float windowRatio = static_cast<float>(width) / static_cast<float>(height);
+    const float viewRatio = BASE_WIDTH / BASE_HEIGHT;
+
+    float sizeX = 1.f;
+    float sizeY = 1.f;
+    float posX = 0.f;
+    float posY = 0.f;
+
+    if (windowRatio > viewRatio) {
+        sizeX = viewRatio / windowRatio;
+        posX = (1.f - sizeX) / 2.f;
+    } else {
+        sizeY = windowRatio / viewRatio;
+        posY = (1.f - sizeY) / 2.f;
+    }
+
+    view_.setViewport(sf::FloatRect(posX, posY, sizeX, sizeY));
+    window_.setView(view_);
+}
+
+void Game::update() {
+}
 
 void Game::render() {
-    window_.clear(sf::Color(30, 39, 40));
+    window_.clear(Palette::Void);
 
     switch (gameState_) {
-        case GameState::Exploration:
+        case GameState::Exploration: {
             roomRenderer_.render(window_, floor_.getCurrentRoom(), *hero_);
+            sf::Vector2f heroTilePos = RoomRenderer::getTileScreenPosition(window_, floor_.getCurrentRoom(), hero_->getPosition());
+            sf::Vector2f popupAnchor(heroTilePos.x + RoomRenderer::TILE_SIZE / 2.f,
+                                     heroTilePos.y + RoomRenderer::TILE_SIZE);
+            hudRenderer_.render(window_, *hero_, statusMessage_, popupAnchor);
             break;
+        }
         case GameState::Combat:
             if (activeBattle_) {
                 combatRenderer_.render(window_, *activeBattle_);
@@ -299,11 +348,16 @@ void Game::processNextItem() {
         itemQueue_.pop();
 
         CollectResult result = item->tryCollect(*hero_);
+
         if (result != CollectResult::Collected && result != CollectResult::Failed) {
             pendingItem_ = std::move(item);
             pendingSwapType_ = result;
             gameState_ = GameState::ItemSwap;
             return;
+        }
+
+        if (result == CollectResult::Collected) {
+            statusMessage_ += "Obtained: " + item->getName() + "!\n";
         }
     }
 
@@ -316,6 +370,7 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
     switch (key) {
         case sf::Keyboard::Num1:
             if (pendingItem_->replaceSlot(*hero_, 0)) {
+                statusMessage_ += "Equipped: " + pendingItem_->getName() + "!\n";
                 pendingItem_.reset();
                 processNextItem();
             }
@@ -323,6 +378,7 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
 
         case sf::Keyboard::Num2:
             if (pendingItem_->replaceSlot(*hero_, 1)) {
+                statusMessage_ += "Equipped: " + pendingItem_->getName() + "!\n";
                 pendingItem_.reset();
                 processNextItem();
             }
@@ -330,6 +386,7 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
 
         case sf::Keyboard::Num3:
             if (pendingItem_->replaceSlot(*hero_, 2)) {
+                statusMessage_ += "Equipped: " + pendingItem_->getName() + "!\n";
                 pendingItem_.reset();
                 processNextItem();
             }
@@ -337,6 +394,7 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
 
         case sf::Keyboard::Num4:
             if (pendingItem_->replaceSlot(*hero_, 3)) {
+                statusMessage_ += "Equipped: " + pendingItem_->getName() + "!\n";
                 pendingItem_.reset();
                 processNextItem();
             }
@@ -350,4 +408,15 @@ void Game::handleItemSwapInput(sf::Keyboard::Key key) {
         default:
             break;
     }
+}
+
+// assets
+void Game::loadAssets() {
+    assets_.loadTexture("floor", "assets/textures/floor.png");
+    assets_.loadTexture("wall", "assets/textures/wall.png");
+    assets_.loadTexture("door", "assets/textures/door.png");
+    assets_.loadTexture("hero", "assets/textures/hero.png");
+    assets_.loadTexture("chest_closed", "assets/textures/chest_closed.png");
+    assets_.loadTexture("chest_open", "assets/textures/chest_open.png");
+    assets_.loadTexture("enemy", "assets/textures/enemy.png");
 }

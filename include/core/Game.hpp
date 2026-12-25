@@ -8,6 +8,8 @@
 #include "ui/CombatRenderer.hpp"
 #include "items/ILootFactory.hpp"
 #include "ui/ItemSwapRenderer.hpp"
+#include "ui/HudRenderer.hpp"
+#include "core/AssetManager.hpp"
 
 #include <memory>
 #include <queue>
@@ -21,9 +23,17 @@ enum class GameState {
 
 class Game {
 private:
+    static constexpr float BASE_WIDTH = 1024.f;
+    static constexpr float BASE_HEIGHT = 768.f;
+
     sf::RenderWindow window_;
+    sf::View view_;
     GameState gameState_ = GameState::Exploration;
     std::unique_ptr<CombatSystem> activeBattle_;
+
+    // assets
+    AssetManager assets_;
+    void loadAssets();
 
     DungeonFloor floor_;
     RoomRenderer roomRenderer_;
@@ -39,6 +49,7 @@ private:
     void processEvents();
     void update();
     void render();
+    void updateView(unsigned int width, unsigned int height);
 
     void resetGame();
 
@@ -51,6 +62,10 @@ private:
 
     void offerItem(std::unique_ptr<Item> item);
     void processNextItem();
+
+    // hud
+    std::string statusMessage_;
+    HudRenderer hudRenderer_;
 
 public:
     explicit Game(std::unique_ptr<ILootFactory> lootFactory);

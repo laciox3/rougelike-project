@@ -286,7 +286,7 @@ TEST(CombatInventoryTest, SetMenuStateUpdatesBattleLogForInventoryStates) {
 TEST(AbilityScrollTest, MetadataAndEmptyScrollAreHandledSafely) {
     AbilityScroll slashScroll(std::make_unique<Slash>());
     EXPECT_EQ(slashScroll.getType(), ItemType::AbilityScroll);
-    EXPECT_EQ(slashScroll.getName(), "Scroll: Slash");
+    EXPECT_EQ(slashScroll.getName(), "Slash");
     EXPECT_EQ(slashScroll.getDescription(), "Deal 1,5 x attack");
     ASSERT_NE(slashScroll.getAbility(), nullptr);
     EXPECT_EQ(slashScroll.getAbility()->getName(), "Slash");

@@ -1,7 +1,14 @@
 #include "entities/Enemy.hpp"
 
 bool Enemy::canSeeHero(Position heroPos) const {
+    for (const Position& tile : getSightTiles()) {
+        if (tile.x == heroPos.x && tile.y == heroPos.y) return true;
+    }
 
+    return false;
+}
+
+std::vector<Position> Enemy::getSightTiles() const {
     // step into facing direction
     int dx = 0;
     int dy = 0;
@@ -25,16 +32,11 @@ bool Enemy::canSeeHero(Position heroPos) const {
             break;
     }
 
-    int checkX = 0;
-    int checkY = 0;
+    std::vector<Position> tiles;
 
-    for (int step = 1; step <= sightRange_; step++) {
-        checkX = roomPos_.x + dx * step;
-        checkY = roomPos_.y + dy * step;
-
-        if (checkX == heroPos.x && checkY == heroPos.y) {
-            return true;
-        }
+    for (int step = 1; step <= sightRange_; ++step) {
+        tiles.push_back(Position{roomPos_.x + dx * step, roomPos_.y + dy * step});
     }
-    return false;
+
+    return tiles;
 }
