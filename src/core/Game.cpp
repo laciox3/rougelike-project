@@ -44,6 +44,7 @@ void Game::resetGame() {
     }
 
     // TEMP ITEMS ADD FOR TESTING PURPOSES (REMOVE LATER!!!)
+    /*
     hero_->addAbility(std::make_unique<Slash>());
     hero_->addAbility(std::make_unique<Drain>());
     hero_->addAbility(std::make_unique<Heal>());
@@ -55,8 +56,7 @@ void Game::resetGame() {
 
     hero_->addConsumable(std::make_unique<HealthPotion>());
     hero_->addConsumable(std::make_unique<Ether>());
-
-    // random ability on reset
+    */
 
     statusMessage_.clear();
 
@@ -416,6 +416,7 @@ void Game::loadAssets() {
     assets_.loadTexture("wall", "assets/textures/wall.png");
     assets_.loadTexture("door", "assets/textures/door.png");
     assets_.loadTexture("hero", "assets/textures/hero.png");
-    assets_.loadTexture("chest_open", "assets/textures/chest_open.png");
     assets_.loadTexture("chest_closed", "assets/textures/chest_closed.png");
+    assets_.loadTexture("chest_open", "assets/textures/chest_open.png");
+    assets_.loadTexture("enemy", "assets/textures/enemy.png");
 }
