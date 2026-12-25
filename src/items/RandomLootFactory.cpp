@@ -1,28 +1,7 @@
 #include "items/RandomLootFactory.hpp"
-#include "items/AbilityScroll.hpp"
-#include "items/Abilities.hpp"
 #include "items/Relics.hpp"
 #include "items/Consumables.hpp"
 
-std::unique_ptr<Item> RandomLootFactory::createRandomScroll() {
-    std::uniform_int_distribution<int> dist(0, 2);
-    int roll = dist(rng_);
-
-    switch (roll) {
-        case 0:
-            return std::make_unique<AbilityScroll>(std::make_unique<Slash>());
-
-        case 1:
-            return std::make_unique<AbilityScroll>(std::make_unique<Drain>());
-            break;
-
-        case 2:
-            return std::make_unique<AbilityScroll>(std::make_unique<Heal>());
-
-        default:
-            return std::make_unique<AbilityScroll>(std::make_unique<Slash>());
-    }
-}
 std::unique_ptr<Item> RandomLootFactory::createRandomRelic() {
     std::uniform_int_distribution<int> dist(0, 99);
     int roll = dist(rng_);
@@ -46,7 +25,7 @@ std::unique_ptr<Item> RandomLootFactory::createRandomConsumable() {
     if (roll < 75)
         return std::make_unique<HealthPotion>();
     else
-        return std::make_unique<Ether>();
+        return std::make_unique<GreaterHealthPotion>();
 }
 
 std::unique_ptr<Item> RandomLootFactory::createEnemyDrop(bool dropsRelic) {

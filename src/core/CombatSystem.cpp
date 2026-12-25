@@ -5,9 +5,9 @@ CombatSystem::CombatSystem(Hero& hero, Enemy& enemy) : hero_(hero), enemy_(enemy
     battleLog_ = "Encountered " + enemy.getName() + "!\nChoose your action...";
 }
 
-void CombatSystem::heroTurn(Ability& ability) {
-    std::string log = ability.use(hero_, enemy_);
-    battleLog_ += log + "\n\n";
+void CombatSystem::heroTurn() {
+    int damageTaken = enemy_.takeDamage(hero_.getAttack());
+    battleLog_ += "Hero attacked " + enemy_.getName() + " for " + std::to_string(damageTaken) + " damage!\n\n";
 }
 
 void CombatSystem::enemyTurn() {
@@ -31,30 +31,18 @@ void CombatSystem::checkBattleEnd() {
     }
 }
 
-void CombatSystem::attack(size_t abilityIndex) {
+void CombatSystem::attack() {
     if (!battleActive_) return;
     battleLog_.clear();
-
-    Ability* ability = hero_.getAbility(abilityIndex);
-
-    if (ability == nullptr) {
-        battleLog_ = "No ability in this slot!";
-        return;
-    }
-
-    if (!ability->isUsable()) {
-        battleLog_ = "Not enough Power Points!";
-        return;
-    }
 
     menuState_ = CombatMenuState::Main;
 
     if (hero_.getSpeed() >= enemy_.getSpeed()) {
-        heroTurn(*ability);
+        heroTurn();
         if (enemy_.isAlive()) enemyTurn();
     } else {
         enemyTurn();
-        if (hero_.isAlive()) heroTurn(*ability);
+        if (hero_.isAlive()) heroTurn();
     }
 
     checkBattleEnd();
@@ -99,10 +87,6 @@ void CombatSystem::setMenuState(CombatMenuState state) {
     switch (menuState_) {
         case CombatMenuState::Main:
             battleLog_ = "Choose your action...";
-            break;
-
-        case CombatMenuState::AbilitySelect:
-            battleLog_ = "Choose an ability...\n\n";
             break;
 
         case CombatMenuState::InventorySelect:

@@ -7,7 +7,6 @@
 
 enum class CombatMenuState {
     Main,
-    AbilitySelect,
     InventorySelect
 };
 
@@ -18,7 +17,7 @@ private:
     bool battleActive_ = true;
     std::string battleLog_;
 
-    void heroTurn(Ability& ability);
+    void heroTurn();
     void enemyTurn();
 
     void checkBattleEnd();
@@ -33,7 +32,7 @@ public:
 
     bool isActive() const { return battleActive_; }
 
-    void attack(size_t abilityIndex = 0);
+    void attack();
     void useConsumable(size_t itemIndex);
     void run();
 

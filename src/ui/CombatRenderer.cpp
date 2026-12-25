@@ -106,38 +106,6 @@ void CombatRenderer::drawActionMenu(sf::RenderWindow& window, const CombatSystem
 
             break;
         }
-        case CombatMenuState::AbilitySelect: { // draw ability choice
-            const auto& abilities = battle.getHero().getAbilities();
-            for (size_t i = 0; i < abilities.size(); ++i) {
-                sf::Text abilityText;
-                abilityText.setFont(font_);
-                abilityText.setCharacterSize(18);
-                if (!abilities[i]->isUsable())
-                    abilityText.setFillColor(Palette::TextMuted); // muted if pp == 0
-                else
-                    abilityText.setFillColor(Palette::TextPrimary);
-
-                std::string ppText;
-                if (abilities[i]->hasInfinitePP())
-                    ppText = "(inf)";
-                else
-                    ppText = "(" + std::to_string(abilities[i]->getCurPP()) + "/" + std::to_string(abilities[i]->getMaxPP()) + ")";
-
-                abilityText.setString(std::to_string(i + 1) + ": " + abilities[i]->getName() + " " + ppText);
-                abilityText.setPosition(685, 538.f + i * 38.f);
-                window.draw(abilityText);
-            }
-
-            sf::Text backText;
-            backText.setFont(font_);
-            backText.setCharacterSize(16);
-            backText.setFillColor(Palette::TextMuted);
-            backText.setString("Backspace - back");
-            backText.setPosition(685, 708.f);
-            window.draw(backText);
-
-            break;
-        }
 
         case CombatMenuState::InventorySelect: {
             const auto& consumables = battle.getHero().getInventory().getConsumables();

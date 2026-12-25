@@ -11,10 +11,10 @@ public:
     std::string use(Hero& user) override;
 };
 
-class Ether : public Consumable {
+class GreaterHealthPotion : public Consumable {
 public:
     std::unique_ptr<Consumable> clone() const override;
-    Ether() : Consumable("Ether", "Restore PP for all abilities") {}
+    GreaterHealthPotion() : Consumable("Greater Health Potion", "heal for 100hp") {}
 
     bool canUse(const Hero& user) const override;
     std::string use(Hero& user) override;

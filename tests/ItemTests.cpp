@@ -6,8 +6,6 @@
 #include "core/CombatSystem.hpp"
 #include "entities/Enemies.hpp"
 #include "entities/Hero.hpp"
-#include "items/Abilities.hpp"
-#include "items/AbilityScroll.hpp"
 #include "items/Consumables.hpp"
 #include "items/ILootFactory.hpp"
 #include "items/Inventory.hpp"
@@ -105,7 +103,7 @@ TEST(InventoryTest, EnforcesRelicSlotLimitAndRejectsInvalidOperations) {
     EXPECT_FALSE(inv.hasFreeRelicSlot());
     EXPECT_EQ(inv.getRelics().size(), 4);
 
-    // 4th relic should be rejected
+    // 5th relic should be rejected
     EXPECT_FALSE(inv.addRelic(std::make_unique<PoligonSlayer>()));
     EXPECT_EQ(inv.getRelics().size(), 4);
 
@@ -144,36 +142,6 @@ TEST(ConsumableTest, HealthPotionCanUseOnlyWhenDamagedAndHealsUpToMaxHp) {
     EXPECT_NE(secondLog.find("20"), std::string::npos);
 }
 
-TEST(ConsumableTest, EtherCanUseOnlyWhenFiniteAbilityLacksPPAndRestoresAll) {
-    Hero hero("Hero");
-    Goblin goblin;
-    Ether ether;
-
-    // Only BasicAttack (infinite PP) -> cannot use
-    EXPECT_FALSE(ether.canUse(hero));
-
-    hero.addAbility(std::make_unique<Slash>());
-    hero.addAbility(std::make_unique<Heal>());
-
-    // All abilities at full PP -> cannot use
-    EXPECT_FALSE(ether.canUse(hero));
-
-    // Spend PP on both abilities
-    hero.getAbility(1)->use(hero, goblin);
-    hero.getAbility(2)->use(hero, goblin);
-    ASSERT_LT(hero.getAbility(1)->getCurPP(), hero.getAbility(1)->getMaxPP());
-    ASSERT_LT(hero.getAbility(2)->getCurPP(), hero.getAbility(2)->getMaxPP());
-
-    EXPECT_TRUE(ether.canUse(hero));
-
-    std::string log = ether.use(hero);
-    EXPECT_EQ(hero.getAbility(0)->getCurPP(), -1);
-    EXPECT_EQ(hero.getAbility(1)->getCurPP(), hero.getAbility(1)->getMaxPP());
-    EXPECT_EQ(hero.getAbility(2)->getCurPP(), hero.getAbility(2)->getMaxPP());
-    EXPECT_FALSE(ether.canUse(hero));
-    EXPECT_NE(log.find("Ether"), std::string::npos);
-}
-
 TEST(InventoryTest, EnforcesConsumableSlotLimitAndHandlesRemoval) {
     Inventory inv;
 
@@ -181,9 +149,9 @@ TEST(InventoryTest, EnforcesConsumableSlotLimitAndHandlesRemoval) {
     EXPECT_FALSE(inv.addConsumable(nullptr));
 
     EXPECT_TRUE(inv.addConsumable(std::make_unique<HealthPotion>()));
-    EXPECT_TRUE(inv.addConsumable(std::make_unique<Ether>()));
     EXPECT_TRUE(inv.addConsumable(std::make_unique<HealthPotion>()));
-    EXPECT_TRUE(inv.addConsumable(std::make_unique<Ether>()));
+    EXPECT_TRUE(inv.addConsumable(std::make_unique<HealthPotion>()));
+    EXPECT_TRUE(inv.addConsumable(std::make_unique<HealthPotion>()));
 
     EXPECT_FALSE(inv.hasFreeConsumableSlot());
     EXPECT_EQ(inv.getConsumables().size(), 4);
@@ -200,7 +168,7 @@ TEST(InventoryTest, EnforcesConsumableSlotLimitAndHandlesRemoval) {
     EXPECT_TRUE(inv.removeConsumable(0));
     EXPECT_EQ(inv.getConsumables().size(), 3);
     EXPECT_TRUE(inv.hasFreeConsumableSlot());
-    EXPECT_EQ(inv.getConsumable(0)->getName(), "Ether");
+    EXPECT_EQ(inv.getConsumable(0)->getName(), "Health Potion");
 }
 
 // ==========================================
@@ -224,27 +192,6 @@ TEST(CombatInventoryTest, UsingHealthPotionHealsRemovesItemAndTriggersEnemyTurn)
     EXPECT_EQ(battle.getMenuState(), CombatMenuState::Main);
     EXPECT_NE(battle.getBattleLog().find("Health Potion"), std::string::npos);
     EXPECT_NE(battle.getBattleLog().find("Enemy attacked"), std::string::npos);
-}
-
-TEST(CombatInventoryTest, UsingEtherRestoresPPRemovesItemAndTriggersEnemyTurn) {
-    Hero hero("Hero", Stats{.maxHp = 100, .attack = 15, .defense = 0, .speed = 10});
-    hero.addAbility(std::make_unique<Slash>());
-    hero.addConsumable(std::make_unique<Ether>());
-    Goblin goblin;
-
-    hero.getAbility(1)->use(hero, goblin);
-    ASSERT_EQ(hero.getAbility(1)->getCurPP(), 14);
-
-    CombatSystem battle(hero, goblin);
-    battle.setMenuState(CombatMenuState::InventorySelect);
-
-    int hpBefore = hero.getHp();
-    battle.useConsumable(0);
-
-    EXPECT_EQ(hero.getAbility(1)->getCurPP(), 15);
-    EXPECT_TRUE(hero.getInventory().getConsumables().empty());
-    EXPECT_LT(hero.getHp(), hpBefore);
-    EXPECT_EQ(battle.getMenuState(), CombatMenuState::Main);
 }
 
 TEST(CombatInventoryTest, UnusableConsumableDoesNotSpendTurnOrRemoveItem) {
@@ -280,72 +227,8 @@ TEST(CombatInventoryTest, SetMenuStateUpdatesBattleLogForInventoryStates) {
 }
 
 // ==========================================
-// 4. AbilityScroll & Polymorphic Item Collection / Swapping
+// 4. Polymorphic Item Collection / Swapping
 // ==========================================
-
-TEST(AbilityScrollTest, MetadataAndEmptyScrollAreHandledSafely) {
-    AbilityScroll slashScroll(std::make_unique<Slash>());
-    EXPECT_EQ(slashScroll.getType(), ItemType::AbilityScroll);
-    EXPECT_EQ(slashScroll.getName(), "Slash");
-    EXPECT_EQ(slashScroll.getDescription(), "Deal 1,5 x attack");
-    ASSERT_NE(slashScroll.getAbility(), nullptr);
-    EXPECT_EQ(slashScroll.getAbility()->getName(), "Slash");
-
-    Hero hero("Hero");
-    AbilityScroll emptyScroll(nullptr);
-    EXPECT_EQ(emptyScroll.getName(), "Empty Scroll");
-    EXPECT_EQ(emptyScroll.getDescription(), "No ability");
-    EXPECT_EQ(emptyScroll.getAbility(), nullptr);
-    EXPECT_EQ(emptyScroll.tryCollect(hero), CollectResult::Failed);
-    EXPECT_FALSE(emptyScroll.replaceSlot(hero, 1));
-}
-
-TEST(AbilityScrollTest, TryCollectAddsWhenFreeAndRequestsSwapWhenFullWithoutLosingAbility) {
-    Hero hero("Hero");
-    std::unique_ptr<Item> slashItem = std::make_unique<AbilityScroll>(std::make_unique<Slash>());
-
-    EXPECT_EQ(slashItem->tryCollect(hero), CollectResult::Collected);
-    ASSERT_EQ(hero.getAbilities().size(), 2);
-    EXPECT_EQ(hero.getAbility(1)->getName(), "Slash");
-
-    // Re-collecting an already consumed scroll should fail safely
-    EXPECT_EQ(slashItem->tryCollect(hero), CollectResult::Failed);
-
-    // Fill remaining ability slots (total 4)
-    ASSERT_TRUE(hero.addAbility(std::make_unique<Drain>()));
-    ASSERT_TRUE(hero.addAbility(std::make_unique<Slash>()));
-    ASSERT_FALSE(hero.hasFreeAbilitySlot());
-
-    // When full, scroll must return NeedsAbilitySwap and keep its ability intact
-    auto healScroll = std::make_unique<AbilityScroll>(std::make_unique<Heal>());
-    EXPECT_EQ(healScroll->tryCollect(hero), CollectResult::NeedsAbilitySwap);
-    ASSERT_NE(healScroll->getAbility(), nullptr);
-    EXPECT_EQ(healScroll->getAbility()->getName(), "Heal");
-}
-
-TEST(AbilityScrollTest, ReplaceSlotProtectsBasicAttackAndPreservesAbilityOnInvalidIndex) {
-    Hero hero("Hero");
-    hero.addAbility(std::make_unique<Slash>());
-    hero.addAbility(std::make_unique<Drain>());
-    hero.addAbility(std::make_unique<Slash>());
-
-    AbilityScroll healScroll(std::make_unique<Heal>());
-
-    // Slot 0 (Basic Attack) is locked -> rejected, scroll keeps its ability
-    EXPECT_FALSE(healScroll.replaceSlot(hero, 0));
-    EXPECT_EQ(hero.getAbility(0)->getName(), "Basic Attack");
-    ASSERT_NE(healScroll.getAbility(), nullptr);
-
-    // Out-of-bounds index -> rejected, scroll keeps its ability
-    EXPECT_FALSE(healScroll.replaceSlot(hero, 10));
-    ASSERT_NE(healScroll.getAbility(), nullptr);
-
-    // Valid slot (index 2) -> replaced successfully and scroll becomes empty
-    EXPECT_TRUE(healScroll.replaceSlot(hero, 2));
-    EXPECT_EQ(hero.getAbility(2)->getName(), "Heal");
-    EXPECT_EQ(healScroll.getAbility(), nullptr);
-    EXPECT_FALSE(healScroll.replaceSlot(hero, 1));
-}
 
 TEST(PolymorphicItemTest, RelicTryCollectAndReplaceSlotWorkThroughItemBase) {
     Hero hero("Hero"); // base: 120 HP, 15 ATK, 25 DEF, 8 SPD
@@ -378,10 +261,9 @@ TEST(PolymorphicItemTest, RelicTryCollectAndReplaceSlotWorkThroughItemBase) {
 
 TEST(PolymorphicItemTest, ConsumableTryCollectCloneAndReplaceSlotWorkThroughItemBase) {
     Hero hero("Hero", Stats{.maxHp = 100, .attack = 15, .defense = 0, .speed = 10});
-    hero.addAbility(std::make_unique<Slash>());
 
     std::unique_ptr<Item> c1 = std::make_unique<HealthPotion>();
-    std::unique_ptr<Item> c2 = std::make_unique<Ether>();
+    std::unique_ptr<Item> c2 = std::make_unique<HealthPotion>();
     std::unique_ptr<Item> c3 = std::make_unique<HealthPotion>();
     std::unique_ptr<Item> c4 = std::make_unique<HealthPotion>();
 
@@ -392,34 +274,41 @@ TEST(PolymorphicItemTest, ConsumableTryCollectCloneAndReplaceSlotWorkThroughItem
     EXPECT_EQ(c4->tryCollect(hero), CollectResult::Collected);
     EXPECT_FALSE(hero.hasFreeConsumableSlot());
 
-    // Verify clone preserved concrete subclass types and behavior
-    ASSERT_EQ(hero.getConsumable(0)->getName(), "Health Potion");
-    ASSERT_EQ(hero.getConsumable(1)->getName(), "Ether");
+    // Verify clone created an independent instance with preserved behavior
+    ASSERT_NE(hero.getConsumable(0), nullptr);
+    EXPECT_NE(static_cast<const Item*>(hero.getConsumable(0)), c1.get());
+    EXPECT_EQ(hero.getConsumable(0)->getName(), "Health Potion");
+    EXPECT_FALSE(hero.getConsumable(0)->canUse(hero));
     hero.takeDamage(50);
     EXPECT_TRUE(hero.getConsumable(0)->canUse(hero));
-    EXPECT_FALSE(hero.getConsumable(1)->canUse(hero));
 
     // 5th consumable requests swap
-    std::unique_ptr<Item> c5 = std::make_unique<Ether>();
+    std::unique_ptr<Item> c5 = std::make_unique<HealthPotion>();
     EXPECT_EQ(c5->tryCollect(hero), CollectResult::NeedsConsumableSwap);
 
-    // Invalid slot fails, valid slot 0 replaces HealthPotion with Ether
+    // Invalid slot fails, valid slot 0 replaces existing instance with a newly cloned one
+    const Consumable* oldSlot0 = hero.getConsumable(0);
     EXPECT_FALSE(c5->replaceSlot(hero, 4));
+    EXPECT_EQ(hero.getConsumable(0), oldSlot0);
     EXPECT_TRUE(c5->replaceSlot(hero, 0));
-    EXPECT_EQ(hero.getConsumable(0)->getName(), "Ether");
+    EXPECT_NE(hero.getConsumable(0), nullptr);
+    EXPECT_EQ(hero.getConsumable(0)->getName(), "Health Potion");
 }
 
 TEST(InventoryTest, ReplaceConsumableReplacesValidSlotAndRejectsInvalid) {
     Hero hero("Hero");
     hero.addConsumable(std::make_unique<HealthPotion>());
-    ASSERT_EQ(hero.getConsumable(0)->getName(), "Health Potion");
+    const Consumable* originalPtr = hero.getConsumable(0);
+    ASSERT_NE(originalPtr, nullptr);
 
     EXPECT_FALSE(hero.replaceConsumable(0, nullptr));
-    EXPECT_FALSE(hero.replaceConsumable(3, std::make_unique<Ether>()));
-    EXPECT_EQ(hero.getConsumable(0)->getName(), "Health Potion");
+    EXPECT_FALSE(hero.replaceConsumable(3, std::make_unique<HealthPotion>()));
+    EXPECT_EQ(hero.getConsumable(0), originalPtr);
 
-    EXPECT_TRUE(hero.replaceConsumable(0, std::make_unique<Ether>()));
-    EXPECT_EQ(hero.getConsumable(0)->getName(), "Ether");
+    auto replacement = std::make_unique<HealthPotion>();
+    const Consumable* replacementPtr = replacement.get();
+    EXPECT_TRUE(hero.replaceConsumable(0, std::move(replacement)));
+    EXPECT_EQ(hero.getConsumable(0), replacementPtr);
 }
 
 // ==========================================
@@ -431,7 +320,6 @@ TEST(LootFactoryTest, DeterministicSeedProducesReproducibleSequence) {
     std::unique_ptr<ILootFactory> factoryB = std::make_unique<RandomLootFactory>(42);
 
     for (int i = 0; i < 10; ++i) {
-        EXPECT_EQ(factoryA->createRandomScroll()->getName(), factoryB->createRandomScroll()->getName());
         EXPECT_EQ(factoryA->createRandomRelic()->getName(), factoryB->createRandomRelic()->getName());
         EXPECT_EQ(factoryA->createRandomConsumable()->getName(), factoryB->createRandomConsumable()->getName());
     }
@@ -444,10 +332,6 @@ TEST(LootFactoryTest, CreatesValidItemsOfExpectedTypesAndBossGuaranteedRelic) {
     bool sawConsumableDrop = false;
 
     for (int i = 0; i < 40; ++i) {
-        auto scroll = factory->createRandomScroll();
-        ASSERT_NE(scroll, nullptr);
-        EXPECT_EQ(scroll->getType(), ItemType::AbilityScroll);
-
         auto relic = factory->createRandomRelic();
         ASSERT_NE(relic, nullptr);
         EXPECT_EQ(relic->getType(), ItemType::Relic);

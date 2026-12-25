@@ -4,7 +4,6 @@
 #include "core/CombatSystem.hpp"
 
 // delete later
-#include "items/Abilities.hpp"
 #include "items/Consumables.hpp"
 #include "items/Relics.hpp"
 
@@ -45,10 +44,6 @@ void Game::resetGame() {
 
     // TEMP ITEMS ADD FOR TESTING PURPOSES (REMOVE LATER!!!)
     /*
-    hero_->addAbility(std::make_unique<Slash>());
-    hero_->addAbility(std::make_unique<Drain>());
-    hero_->addAbility(std::make_unique<Heal>());
-
     hero_->addRelic(std::make_unique<RubyHeart>());
     hero_->addRelic(std::make_unique<SwiftBoots>());
     hero_->addRelic(std::make_unique<BerserkerFang>());
@@ -153,10 +148,6 @@ void Game::handleCombatInput(sf::Keyboard::Key key) {
             gameState_ = GameState::Exploration;
 
             if (won) {
-                for (int i = 0; i < levelsGained; ++i) {
-                    offerItem(lootFactory_->createRandomScroll());
-                }
-
                 offerItem(lootFactory_->createEnemyDrop(relicDrop));
             }
         }
@@ -167,35 +158,14 @@ void Game::handleCombatInput(sf::Keyboard::Key key) {
         case CombatMenuState::Main:
             switch (key) {
                 case sf::Keyboard::Num1:
-                    activeBattle_->setMenuState(CombatMenuState::AbilitySelect);
+                    // add combat here
+                    activeBattle_->attack();
                     break;
                 case sf::Keyboard::Num2:
                     activeBattle_->setMenuState(CombatMenuState::InventorySelect);
                     break;
                 case sf::Keyboard::Num3:
                     activeBattle_->run();
-                    break;
-                default:
-                    break;
-            }
-            break;
-
-        case CombatMenuState::AbilitySelect:
-            switch (key) {
-                case sf::Keyboard::Num1:
-                    activeBattle_->attack(0);
-                    break;
-                case sf::Keyboard::Num2:
-                    activeBattle_->attack(1);
-                    break;
-                case sf::Keyboard::Num3:
-                    activeBattle_->attack(2);
-                    break;
-                case sf::Keyboard::Num4:
-                    activeBattle_->attack(3);
-                    break;
-                case sf::Keyboard::BackSpace:
-                    activeBattle_->setMenuState(CombatMenuState::Main);
                     break;
                 default:
                     break;
