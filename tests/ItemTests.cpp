@@ -142,6 +142,22 @@ TEST(ConsumableTest, HealthPotionCanUseOnlyWhenDamagedAndHealsUpToMaxHp) {
     EXPECT_NE(secondLog.find("20"), std::string::npos);
 }
 
+TEST(ConsumableTest, GreaterHealthPotionHealsUpToHundredHp) {
+    Hero hero("Hero", Stats{.maxHp = 150, .attack = 15, .defense = 0, .speed = 10});
+    GreaterHealthPotion potion;
+
+    EXPECT_FALSE(potion.canUse(hero));
+
+    hero.takeDamage(120);
+    ASSERT_EQ(hero.getHp(), 30);
+    EXPECT_TRUE(potion.canUse(hero));
+
+    std::string log = potion.use(hero);
+    EXPECT_EQ(hero.getHp(), 130);
+    EXPECT_NE(log.find("Greater Health Potion"), std::string::npos);
+    EXPECT_NE(log.find("100"), std::string::npos);
+}
+
 TEST(InventoryTest, EnforcesConsumableSlotLimitAndHandlesRemoval) {
     Inventory inv;
 
@@ -175,23 +191,23 @@ TEST(InventoryTest, EnforcesConsumableSlotLimitAndHandlesRemoval) {
 // 3. CombatSystem Integration with Inventory
 // ==========================================
 
-TEST(CombatInventoryTest, UsingHealthPotionHealsRemovesItemAndTriggersEnemyTurn) {
+TEST(CombatInventoryTest, UsingHealthPotionHealsRemovesItemAndStartsEnemyDodgePhase) {
     Hero hero("Hero", Stats{.maxHp = 100, .attack = 15, .defense = 0, .speed = 10});
     hero.takeDamage(50); // 50/100 HP
     hero.addConsumable(std::make_unique<HealthPotion>());
-    Goblin goblin; // attack = 12 (against 0 defense -> deals 12 dmg)
+    Goblin goblin;
 
     CombatSystem battle(hero, goblin);
     battle.setMenuState(CombatMenuState::InventorySelect);
 
     battle.useConsumable(0);
 
-    // Healed +40 (50 -> 90), then Goblin dealt 12 (90 -> 78)
-    EXPECT_EQ(hero.getHp(), 78);
+    // Healed +40 (50 -> 90), item consumed, and battle enters EnemyDodge phase
+    EXPECT_EQ(hero.getHp(), 90);
     EXPECT_TRUE(hero.getInventory().getConsumables().empty());
     EXPECT_EQ(battle.getMenuState(), CombatMenuState::Main);
+    EXPECT_EQ(battle.getPhase(), CombatPhase::EnemyDodge);
     EXPECT_NE(battle.getBattleLog().find("Health Potion"), std::string::npos);
-    EXPECT_NE(battle.getBattleLog().find("Enemy attacked"), std::string::npos);
 }
 
 TEST(CombatInventoryTest, UnusableConsumableDoesNotSpendTurnOrRemoveItem) {
