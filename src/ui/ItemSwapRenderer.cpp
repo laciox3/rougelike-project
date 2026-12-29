@@ -67,25 +67,6 @@ void ItemSwapRenderer::render(sf::RenderWindow& window, const Hero& hero, const 
     };
 
     switch (swapType) {
-        case CollectResult::NeedsAbilitySwap: {
-            const auto& abilities = hero.getAbilities();
-            for (size_t i = 0; i < abilities.size(); ++i) {
-                bool locked = (i == 0);
-                std::string ppText = abilities[i]->hasInfinitePP()
-                                         ? "(inf)"
-                                         : "(" + std::to_string(abilities[i]->getCurPP()) + "/" + std::to_string(abilities[i]->getMaxPP()) + ")";
-                std::string label = std::to_string(i + 1) + ": " + abilities[i]->getName() + " " + ppText;
-                if (locked) {
-                    label += " [LOCKED]";
-                } else {
-                    label += " - " + abilities[i]->getDescription();
-                }
-                drawSlotRow(i, label, locked);
-            }
-            drawText(window, "Press 2-4 to replace   |   Backspace to discard", 172.f, 610.f, 17, Palette::TextMuted);
-            break;
-        }
-
         case CollectResult::NeedsRelicSwap: {
             const auto& relics = hero.getInventory().getRelics();
             for (size_t i = 0; i < relics.size(); ++i) {

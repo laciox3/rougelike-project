@@ -106,38 +106,6 @@ void CombatRenderer::drawActionMenu(sf::RenderWindow& window, const CombatSystem
 
             break;
         }
-        case CombatMenuState::AbilitySelect: { // draw ability choice
-            const auto& abilities = battle.getHero().getAbilities();
-            for (size_t i = 0; i < abilities.size(); ++i) {
-                sf::Text abilityText;
-                abilityText.setFont(font_);
-                abilityText.setCharacterSize(18);
-                if (!abilities[i]->isUsable())
-                    abilityText.setFillColor(Palette::TextMuted); // muted if pp == 0
-                else
-                    abilityText.setFillColor(Palette::TextPrimary);
-
-                std::string ppText;
-                if (abilities[i]->hasInfinitePP())
-                    ppText = "(inf)";
-                else
-                    ppText = "(" + std::to_string(abilities[i]->getCurPP()) + "/" + std::to_string(abilities[i]->getMaxPP()) + ")";
-
-                abilityText.setString(std::to_string(i + 1) + ": " + abilities[i]->getName() + " " + ppText);
-                abilityText.setPosition(685, 538.f + i * 38.f);
-                window.draw(abilityText);
-            }
-
-            sf::Text backText;
-            backText.setFont(font_);
-            backText.setCharacterSize(16);
-            backText.setFillColor(Palette::TextMuted);
-            backText.setString("Backspace - back");
-            backText.setPosition(685, 708.f);
-            window.draw(backText);
-
-            break;
-        }
 
         case CombatMenuState::InventorySelect: {
             const auto& consumables = battle.getHero().getInventory().getConsumables();
@@ -208,8 +176,39 @@ void CombatRenderer::render(sf::RenderWindow& window, const CombatSystem& battle
     drawHealthBar(window, hero, 150.f, 210.f, 200.f, 22.f);
     drawHealthBar(window, enemy, 650.f, 210.f, 200.f, 22.f);
 
-    // draw action menu on the bottom
-    drawActionMenu(window, battle);
+    // bullet hell section
+    if (battle.getPhase() == CombatPhase::EnemyDodge) {
+        const DodgeArena& arena = battle.getArena();
+        float arenaX = (1024.f - arena.getWidth()) / 2.f;
+        float arenaY = 490.f;
+
+        // window
+        sf::RectangleShape dodgeArenaWindow(sf::Vector2f(arena.getWidth(), arena.getHeight()));
+        dodgeArenaWindow.setPosition(arenaX, arenaY);
+        dodgeArenaWindow.setFillColor(Palette::PanelBg);
+        dodgeArenaWindow.setOutlineThickness(3.f);
+        dodgeArenaWindow.setOutlineColor(Palette::Border);
+        window.draw(dodgeArenaWindow);
+
+        // player
+        float r = arena.getPlayerRadius();
+        sf::CircleShape player(r);
+        // substract r so center of circle is in player position
+        player.setPosition(arenaX + arena.getPlayerPos().x - r, arenaY + arena.getPlayerPos().y - r);
+        player.setFillColor(sf::Color(255, 220, 30, arena.isInvulnerable() ? 100 : 255));
+        window.draw(player);
+
+        // bullet
+        for (const auto& p : arena.getProjectiles()) {
+            sf::CircleShape bullet(p.radius);
+            bullet.setPosition(arenaX + p.pos.x - p.radius, arenaY + p.pos.y - p.radius);
+            bullet.setFillColor(Palette::Enemy);
+            window.draw(bullet);
+        }
+
+    } else {
+        drawActionMenu(window, battle); // draw action menu on the bottom
+    }
 }
 
 void CombatRenderer::renderGameOver(sf::RenderWindow& window) {

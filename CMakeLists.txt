@@ -32,18 +32,17 @@ add_executable(rougelike main.cpp
     src/entities/Character.cpp
     src/entities/Hero.cpp
     src/entities/Enemy.cpp
-    src/entities/Enemies.cpp
     src/core/CombatSystem.cpp
     src/ui/CombatRenderer.cpp
     src/ui/ItemSwapRenderer.cpp
     src/ui/HudRenderer.cpp
-    src/items/Abilities.cpp
     src/items/Consumables.cpp
     src/items/Inventory.cpp
     src/items/Relic.cpp
-    src/items/AbilityScroll.cpp
     src/items/RandomLootFactory.cpp
     src/core/AssetManager.cpp
+    src/combat/DodgeArena.cpp
+    src/combat/AttackPatterns.cpp
 )
 
 target_include_directories(rougelike PRIVATE include)
@@ -60,21 +59,19 @@ add_executable(rougelike_tests
     tests/WorldTests.cpp
     tests/EntityTests.cpp
     tests/CombatTests.cpp
-    tests/AbilityTests.cpp
     tests/ItemTests.cpp
     src/world/Room.cpp
     src/world/DungeonFloor.cpp
     src/entities/Character.cpp
     src/entities/Hero.cpp
     src/entities/Enemy.cpp
-    src/entities/Enemies.cpp
     src/core/CombatSystem.cpp
-    src/items/Abilities.cpp
     src/items/Consumables.cpp
     src/items/Inventory.cpp
     src/items/Relic.cpp
-    src/items/AbilityScroll.cpp
     src/items/RandomLootFactory.cpp
+    src/combat/DodgeArena.cpp
+    src/combat/AttackPatterns.cpp
 )
 
 target_include_directories(rougelike_tests PRIVATE include)

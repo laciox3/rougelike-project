@@ -6,7 +6,6 @@ class Hero;
 
 enum class CollectResult {
     Collected,
-    NeedsAbilitySwap,
     NeedsRelicSwap,
     NeedsConsumableSwap,
     Failed
@@ -15,7 +14,6 @@ enum class CollectResult {
 enum class ItemType {
     Consumable,
     Relic,
-    AbilityScroll
 };
 
 class Item {

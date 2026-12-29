@@ -4,7 +4,6 @@
 #include "core/CombatSystem.hpp"
 
 // delete later
-#include "items/Abilities.hpp"
 #include "items/Consumables.hpp"
 #include "items/Relics.hpp"
 
@@ -25,7 +24,10 @@ Game::Game(std::unique_ptr<ILootFactory> lootFactory)
 void Game::run() {
     while (window_.isOpen()) {
         processEvents();
-        update();
+
+        float dt = std::min(frameClock_.restart().asSeconds(), 0.05f);
+        update(dt);
+
         render();
     }
 }
@@ -45,10 +47,6 @@ void Game::resetGame() {
 
     // TEMP ITEMS ADD FOR TESTING PURPOSES (REMOVE LATER!!!)
     /*
-    hero_->addAbility(std::make_unique<Slash>());
-    hero_->addAbility(std::make_unique<Drain>());
-    hero_->addAbility(std::make_unique<Heal>());
-
     hero_->addRelic(std::make_unique<RubyHeart>());
     hero_->addRelic(std::make_unique<SwiftBoots>());
     hero_->addRelic(std::make_unique<BerserkerFang>());
@@ -59,6 +57,7 @@ void Game::resetGame() {
     */
 
     statusMessage_.clear();
+    clearHeldKeys();
 
     // geenrate one chest with poligon slayer
     floor_.getCurrentRoom().addChest(Position{2, 6}, std::make_unique<PoligonSlayer>());
@@ -153,49 +152,26 @@ void Game::handleCombatInput(sf::Keyboard::Key key) {
             gameState_ = GameState::Exploration;
 
             if (won) {
-                for (int i = 0; i < levelsGained; ++i) {
-                    offerItem(lootFactory_->createRandomScroll());
-                }
-
                 offerItem(lootFactory_->createEnemyDrop(relicDrop));
             }
         }
         return;
     }
 
+    if (activeBattle_->getPhase() != CombatPhase::PlayerTurn) return;
+
     switch (activeBattle_->getMenuState()) {
         case CombatMenuState::Main:
             switch (key) {
                 case sf::Keyboard::Num1:
-                    activeBattle_->setMenuState(CombatMenuState::AbilitySelect);
+                    // add combat here
+                    activeBattle_->attack();
                     break;
                 case sf::Keyboard::Num2:
                     activeBattle_->setMenuState(CombatMenuState::InventorySelect);
                     break;
                 case sf::Keyboard::Num3:
                     activeBattle_->run();
-                    break;
-                default:
-                    break;
-            }
-            break;
-
-        case CombatMenuState::AbilitySelect:
-            switch (key) {
-                case sf::Keyboard::Num1:
-                    activeBattle_->attack(0);
-                    break;
-                case sf::Keyboard::Num2:
-                    activeBattle_->attack(1);
-                    break;
-                case sf::Keyboard::Num3:
-                    activeBattle_->attack(2);
-                    break;
-                case sf::Keyboard::Num4:
-                    activeBattle_->attack(3);
-                    break;
-                case sf::Keyboard::BackSpace:
-                    activeBattle_->setMenuState(CombatMenuState::Main);
                     break;
                 default:
                     break;
@@ -257,7 +233,17 @@ void Game::processEvents() {
             updateView(event.size.width, event.size.height);
         }
 
+        else if (event.type == sf::Event::LostFocus) {
+            clearHeldKeys();
+        }
+
+        else if (event.type == sf::Event::KeyReleased) {
+            updateHeldKeys(event.key.code, false);
+        }
+
         else if (event.type == sf::Event::KeyPressed) {
+            updateHeldKeys(event.key.code, true);
+
             switch (gameState_) {
                 case GameState::Exploration:
                     handleExplorationInput(event.key.code);
@@ -299,7 +285,48 @@ void Game::updateView(unsigned int width, unsigned int height) {
     window_.setView(view_);
 }
 
-void Game::update() {
+void Game::updateHeldKeys(sf::Keyboard::Key key, bool pressed) {
+    switch (key) {
+        case sf::Keyboard::W:
+            heldW_ = pressed;
+            break;
+        case sf::Keyboard::A:
+            heldA_ = pressed;
+            break;
+        case sf::Keyboard::S:
+            heldS_ = pressed;
+            break;
+        case sf::Keyboard::D:
+            heldD_ = pressed;
+            break;
+        default:
+            break;
+    }
+}
+
+void Game::clearHeldKeys() {
+    heldW_ = false;
+    heldA_ = false;
+    heldS_ = false;
+    heldD_ = false;
+}
+
+void Game::update(float dt) {
+    if (gameState_ == GameState::Combat && activeBattle_) {
+        Vec2 move{0.f, 0.f};
+
+        if (heldW_) move.y -= 1.f;
+        if (heldA_) move.x -= 1.f;
+        if (heldS_) move.y += 1.f;
+        if (heldD_) move.x += 1.f;
+
+        activeBattle_->update(dt, move);
+
+        if (!activeBattle_->isActive() && !hero_->isAlive()) {
+            gameState_ = GameState::GameOver;
+            activeBattle_.reset();
+        }
+    }
 }
 
 void Game::render() {
@@ -415,7 +442,7 @@ void Game::loadAssets() {
     assets_.loadTexture("floor", "assets/textures/floor.png");
     assets_.loadTexture("wall", "assets/textures/wall.png");
     assets_.loadTexture("door", "assets/textures/door.png");
-    assets_.loadTexture("hero", "assets/textures/hero.png");
+    assets_.loadTexture("hero", "assets/textures/dys.png");
     assets_.loadTexture("chest_closed", "assets/textures/chest_closed.png");
     assets_.loadTexture("chest_open", "assets/textures/chest_open.png");
     assets_.loadTexture("enemy", "assets/textures/enemy.png");
