@@ -442,7 +442,7 @@ void Game::loadAssets() {
     assets_.loadTexture("floor", "assets/textures/floor.png");
     assets_.loadTexture("wall", "assets/textures/wall.png");
     assets_.loadTexture("door", "assets/textures/door.png");
-    assets_.loadTexture("hero", "assets/textures/hero.png");
+    assets_.loadTexture("hero", "assets/textures/dys.png");
     assets_.loadTexture("chest_closed", "assets/textures/chest_closed.png");
     assets_.loadTexture("chest_open", "assets/textures/chest_open.png");
     assets_.loadTexture("enemy", "assets/textures/enemy.png");
