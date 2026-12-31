@@ -237,3 +237,30 @@ void CombatRenderer::renderGameOver(sf::RenderWindow& window) {
     gameOverHint.setPosition(window.getView().getSize().x / 2.f, 400.f);
     window.draw(gameOverHint);
 }
+
+void CombatRenderer::renderVictory(sf::RenderWindow& window) {
+    // death screen renderer
+    sf::Text victoryHeader;
+    victoryHeader.setFont(font_);
+    victoryHeader.setCharacterSize(64);
+    victoryHeader.setFillColor(Palette::HpHigh);
+    victoryHeader.setString("VICTORY");
+
+    // center header
+    sf::FloatRect headerBounds = victoryHeader.getLocalBounds();
+    victoryHeader.setOrigin(headerBounds.left + headerBounds.width / 2.f, headerBounds.top + headerBounds.height / 2.f);
+    victoryHeader.setPosition(window.getView().getSize().x / 2.f, 300.f);
+    window.draw(victoryHeader);
+
+    sf::Text VcitoryHint;
+    VcitoryHint.setFont(font_);
+    VcitoryHint.setCharacterSize(22);
+    VcitoryHint.setFillColor(Palette::TextPrimary);
+    VcitoryHint.setString("Press R to restart or Q to quit");
+
+    // center hint
+    sf::FloatRect hintBounds = VcitoryHint.getLocalBounds();
+    VcitoryHint.setOrigin(hintBounds.left + hintBounds.width / 2.f, hintBounds.top + hintBounds.height / 2.f);
+    VcitoryHint.setPosition(window.getView().getSize().x / 2.f, 400.f);
+    window.draw(VcitoryHint);
+}

@@ -10,6 +10,7 @@
 #include "ui/ItemSwapRenderer.hpp"
 #include "ui/HudRenderer.hpp"
 #include "core/AssetManager.hpp"
+#include "world/IFloorGenerator.hpp"
 
 #include <memory>
 #include <queue>
@@ -18,7 +19,8 @@ enum class GameState {
     Exploration,
     Combat,
     GameOver,
-    ItemSwap
+    ItemSwap,
+    Victory
 };
 
 class Game {
@@ -76,7 +78,12 @@ private:
     void updateHeldKeys(sf::Keyboard::Key key, bool pressed);
     void clearHeldKeys();
 
+    // floor generation
+    std::unique_ptr<IFloorGenerator> floorGenerator_;
+    int currentFloor_ = 1;
+    static constexpr int MAX_FLOORS = 3;
+
 public:
-    explicit Game(std::unique_ptr<ILootFactory> lootFactory);
+    explicit Game(std::unique_ptr<ILootFactory> lootFactory, std::unique_ptr<IFloorGenerator> floorGenerator);
     void run();
 };

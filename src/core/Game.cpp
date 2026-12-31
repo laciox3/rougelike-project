@@ -3,15 +3,12 @@
 #include "ui/RoomRenderer.hpp"
 #include "core/CombatSystem.hpp"
 
-// delete later
-#include "items/Consumables.hpp"
-#include "items/Relics.hpp"
-
 #include <iostream>
 
-Game::Game(std::unique_ptr<ILootFactory> lootFactory)
+Game::Game(std::unique_ptr<ILootFactory> lootFactory, std::unique_ptr<IFloorGenerator> floorGenerator)
     // 4:3 / cant resize / add reize option later
-    : window_(sf::VideoMode(static_cast<unsigned int>(BASE_WIDTH), static_cast<unsigned int>(BASE_HEIGHT)),
+    : floorGenerator_(std::move(floorGenerator)),
+      window_(sf::VideoMode(static_cast<unsigned int>(BASE_WIDTH), static_cast<unsigned int>(BASE_HEIGHT)),
               "Rougelike", sf::Style::Titlebar | sf::Style::Close),
       view_(sf::FloatRect(0.f, 0.f, BASE_WIDTH, BASE_HEIGHT)),
       lootFactory_(std::move(lootFactory)), roomRenderer_(assets_) {
@@ -36,31 +33,19 @@ void Game::resetGame() {
     // Reset game state and hero position
     hero_ = std::make_unique<Hero>("Hero");
     hero_->setPosition(6, 4);            // Reset to initial position
-    floor_ = DungeonFloor();             // Reset the dungeon floor
     activeBattle_.reset();               // Clear any active battle
     gameState_ = GameState::Exploration; // Set game state to exploration
     pendingItem_.reset();                // reset pending items
+
+    currentFloor_ = 1;
+    floor_ = floorGenerator_->generate(currentFloor_, *lootFactory_);
 
     while (!itemQueue_.empty()) {
         itemQueue_.pop();
     }
 
-    // TEMP ITEMS ADD FOR TESTING PURPOSES (REMOVE LATER!!!)
-    /*
-    hero_->addRelic(std::make_unique<RubyHeart>());
-    hero_->addRelic(std::make_unique<SwiftBoots>());
-    hero_->addRelic(std::make_unique<BerserkerFang>());
-    hero_->addRelic(std::make_unique<IronRing>());
-
-    hero_->addConsumable(std::make_unique<HealthPotion>());
-    hero_->addConsumable(std::make_unique<Ether>());
-    */
-
     statusMessage_.clear();
     clearHeldKeys();
-
-    // geenrate one chest with poligon slayer
-    floor_.getCurrentRoom().addChest(Position{2, 6}, std::make_unique<PoligonSlayer>());
 }
 
 void Game::handleExplorationInput(sf::Keyboard::Key key) {
@@ -129,6 +114,20 @@ void Game::handleExplorationInput(sf::Keyboard::Key key) {
         }
     }
 
+    if (currentRoom.getTile(nextX, nextY).getType() == TileType::Stairs) {
+        if (currentFloor_ < MAX_FLOORS) {
+            ++currentFloor_;
+            floor_ = floorGenerator_->generate(currentFloor_, *lootFactory_);
+            hero_->setPosition(6, 4);
+            statusMessage_ = "Entered another floor...";
+
+            return;
+        } else {
+            gameState_ = GameState::Victory;
+            return;
+        }
+    }
+
     for (const auto& enemy : floor_.getCurrentRoom().getEnemies()) {
         if (enemy->isAlive() && enemy->canSeeHero(hero_->getPosition())) {
             activeBattle_ = std::make_unique<CombatSystem>(*hero_, *enemy);
@@ -153,6 +152,12 @@ void Game::handleCombatInput(sf::Keyboard::Key key) {
 
             if (won) {
                 offerItem(lootFactory_->createEnemyDrop(relicDrop));
+
+                // create stairs to next floor after defeating boss
+                Room& room = floor_.getCurrentRoom();
+                if (room.getRoomType() == RoomType::Boss && room.isCleared()) {
+                    room.setTileType(room.getWidth() / 2, room.getHeight() / 2, TileType::Stairs);
+                }
             }
         }
         return;
@@ -257,6 +262,9 @@ void Game::processEvents() {
                 case GameState::GameOver:
                     handleGameOverInput(event.key.code);
                     break;
+                case GameState::Victory:
+                    handleGameOverInput(event.key.code);
+                    break;
             }
         }
     }
@@ -353,6 +361,9 @@ void Game::render() {
             break;
         case GameState::GameOver:
             combatRenderer_.renderGameOver(window_);
+            break;
+        case GameState::Victory:
+            combatRenderer_.renderVictory(window_);
             break;
     }
 

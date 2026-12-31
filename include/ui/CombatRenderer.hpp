@@ -19,4 +19,5 @@ public:
     void render(sf::RenderWindow& window, const CombatSystem& battle);
 
     void renderGameOver(sf::RenderWindow& window);
+    void renderVictory(sf::RenderWindow& window);
 };

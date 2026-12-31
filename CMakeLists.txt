@@ -29,6 +29,7 @@ add_executable(rougelike main.cpp
     src/world/Room.cpp
     src/ui/RoomRenderer.cpp
     src/world/DungeonFloor.cpp
+    src/world/FloorGenerator.cpp
     src/entities/Character.cpp
     src/entities/Hero.cpp
     src/entities/Enemy.cpp
@@ -62,6 +63,7 @@ add_executable(rougelike_tests
     tests/ItemTests.cpp
     src/world/Room.cpp
     src/world/DungeonFloor.cpp
+    src/world/FloorGenerator.cpp
     src/entities/Character.cpp
     src/entities/Hero.cpp
     src/entities/Enemy.cpp

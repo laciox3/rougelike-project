@@ -33,8 +33,8 @@ TEST(TileTest, SpecialTilesAreWalkable) {
     EXPECT_EQ(tile.getType(), TileType::Door);
     EXPECT_TRUE(tile.isWalkable());
 
-    tile.setType(TileType::DangerZone);
-    EXPECT_EQ(tile.getType(), TileType::DangerZone);
+    tile.setType(TileType::Stairs);
+    EXPECT_EQ(tile.getType(), TileType::Stairs);
     EXPECT_TRUE(tile.isWalkable());
 
     tile.setType(TileType::SpikeTrap);
