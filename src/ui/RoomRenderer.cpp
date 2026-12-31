@@ -36,9 +36,9 @@ void RoomRenderer::render(sf::RenderWindow& window, const Room& room, const Hero
                     textureId = "wall";
                     fallbackColor = Palette::Wall;
                     break;
-                case TileType::DangerZone:
-                    textureId = "danger_zone";
-                    fallbackColor = Palette::DangerZone;
+                case TileType::Stairs:
+                    textureId = "stairs";
+                    fallbackColor = Palette::Stairs;
                     break;
                 case TileType::SpikeTrap:
                     textureId = "spike_trap";

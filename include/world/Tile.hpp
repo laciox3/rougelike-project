@@ -3,9 +3,9 @@
 enum class TileType {
     Floor,
     Wall,
-    DangerZone,
     SpikeTrap,
-    Door
+    Door,
+    Stairs
 };
 
 class Tile {

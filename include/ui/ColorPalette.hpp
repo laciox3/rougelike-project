@@ -18,7 +18,7 @@ inline const sf::Color TileOutline{0, 0, 0};
 inline const sf::Color Floor{42, 47, 62};
 inline const sf::Color Wall{24, 28, 38};
 inline const sf::Color Door{108, 72, 48};
-inline const sf::Color DangerZone{98, 40, 48};
+inline const sf::Color Stairs{98, 40, 48};
 inline const sf::Color SpikeTrap{68, 50, 86};
 
 // World entities

@@ -8,6 +8,13 @@
 #include <vector>
 #include <memory>
 
+enum class RoomType {
+    Start,
+    Normal,
+    Treasure,
+    Boss
+};
+
 class Room {
 private:
     int width_ = 13;
@@ -21,14 +28,26 @@ private:
     // chsets
     std::vector<Chest> chests_;
 
+    RoomType type_ = RoomType::Normal;
+    bool visited_ = false;
+
 public:
-    Room();
+    Room(RoomType type = RoomType::Normal);
 
     int getWidth() const { return width_; }
     int getHeight() const { return height_; }
 
-    // Access to specific tile
+    // getters
     const Tile& getTile(int x, int y) const { return tiles_[y][x]; }
+    RoomType getRoomType() const { return type_; }
+    bool isVisited() const { return visited_; }
+
+    // setters
+    void setTileType(int x, int y, TileType type);
+    void setVisited(bool visited);
+
+    // true if room is cleared (no enemies)
+    bool isCleared() const;
 
     // Check if a position is within bounds and walkable
     bool canMoveTo(int x, int y) const;

@@ -1,6 +1,7 @@
 #include "world/Room.hpp"
 
-Room::Room() : tiles_(height_, std::vector<Tile>(width_)) {
+Room::Room(RoomType type)
+    : type_(type), tiles_(height_, std::vector<Tile>(width_)) {
     for (int y = 0; y < height_; ++y) {
         for (int x = 0; x < width_; ++x) {
             if (y == 0 || y == height_ - 1 || x == 0 || x == width_ - 1) {
@@ -58,4 +59,21 @@ Chest* Room::getChestAt(int x, int y) {
     }
 
     return nullptr;
+}
+
+void Room::setTileType(int x, int y, TileType type) {
+    if (x < 0 || x >= width_ || y < 0 || y >= height_) return;
+    tiles_[y][x].setType(type);
+}
+
+void Room::setVisited(bool visited) {
+    visited_ = visited;
+}
+
+bool Room::isCleared() const {
+    for (const auto& enemy : enemies_) {
+        if (enemy->isAlive()) return false;
+    }
+
+    return true;
 }
